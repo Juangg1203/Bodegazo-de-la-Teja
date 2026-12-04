@@ -20,6 +20,11 @@ COPY src ./src
 # Empaquetamos (genera el .war en target/, definido por <finalName> en pom.xml)
 RUN mvn clean package -DskipTests -B
 
+# Desempaquetamos el .war: con el .war comprimido, Tomcat tarda muchisimo
+# en compilar cada JSP en el CPU limitado de Render (lee las clases desde
+# dentro del archivo una y otra vez) y las paginas se quedaban cargando.
+RUN mkdir -p /app/exploded && cd /app/exploded && jar -xf /app/target/ferreteria-sistema.war
+
 # ---------- ETAPA 2: RUNTIME ----------
 FROM eclipse-temurin:21-jre-jammy
 
@@ -28,13 +33,15 @@ WORKDIR /app
 # Usuario no privilegiado (buena práctica de seguridad en producción)
 RUN groupadd -r bodegazo && useradd -r -g bodegazo bodegazo
 
-# Copiamos únicamente el artefacto compilado desde la etapa de build
-COPY --from=build /app/target/ferreteria-sistema.war app.war
+# Copiamos la aplicacion ya desempaquetada desde la etapa de build
+COPY --from=build /app/exploded /app/exploded
 
 # Carpeta de subida de archivos (imágenes de productos, fichas técnicas)
 RUN mkdir -p /app/uploads && chown -R bodegazo:bodegazo /app
 
 USER bodegazo
+
+WORKDIR /app/exploded
 
 # Render inyecta la variable PORT; application.properties ya la respeta
 # (server.port=${PORT:8080})
@@ -57,4 +64,5 @@ ENTRYPOINT ["java", \
     "-XX:+UseSerialGC", \
     "-Xss512k", \
     "-Xmx400m", \
-    "-jar", "/app/app.war"]
+    "-cp", "/app/exploded", \
+    "org.springframework.boot.loader.launch.WarLauncher"]
