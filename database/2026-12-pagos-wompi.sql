@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS pagos_wompi (
     id                  BIGSERIAL PRIMARY KEY,
     cotizacion_id       BIGINT NOT NULL REFERENCES cotizaciones(id) ON DELETE RESTRICT,
     referencia          VARCHAR(60) NOT NULL UNIQUE,
-    monto_centavos      BIGINT NOT NULL CHECK (monto_centavos > 0),
+    monto_centavos      BIGINT NOT NULL CHECK (monto_centavos > 0),     -- lo que paga el cliente (incluye comisión)
+    comision_centavos   BIGINT NOT NULL DEFAULT 0,                      -- comisión de Wompi sumada al cliente
     estado              VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- PENDING, APPROVED, DECLINED, VOIDED, ERROR
     transaccion_id      VARCHAR(60),
     metodo              VARCHAR(30),

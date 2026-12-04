@@ -103,6 +103,8 @@ public class CotizacionController {
         model.addAttribute("puedePagarEnLinea", wompiProperties.isConfigurado()
                 && "PENDIENTE".equals(detalle.getEstado())
                 && cotizacionService.esDelUsuario(id, usuario.getId()));
+        model.addAttribute("comisionEnLinea", wompiProperties.comisionPara(detalle.getTotal()));
+        model.addAttribute("totalEnLinea", detalle.getTotal().add(wompiProperties.comisionPara(detalle.getTotal())));
         return "pages/cotizacion-detalle";
     }
 

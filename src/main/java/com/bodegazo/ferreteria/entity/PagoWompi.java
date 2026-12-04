@@ -29,6 +29,10 @@ public class PagoWompi {
     @Column(name = "monto_centavos", nullable = false)
     private Long montoCentavos;
 
+    /** Parte del monto que corresponde a la comisión de Wompi (la paga el cliente). */
+    @Column(name = "comision_centavos", nullable = false)
+    private Long comisionCentavos = 0L;
+
     /** PENDING, APPROVED, DECLINED, VOIDED, ERROR (estados de Wompi). */
     @Column(nullable = false, length = 20)
     private String estado = PENDIENTE;
@@ -66,6 +70,9 @@ public class PagoWompi {
 
     public Long getMontoCentavos() { return montoCentavos; }
     public void setMontoCentavos(Long montoCentavos) { this.montoCentavos = montoCentavos; }
+
+    public Long getComisionCentavos() { return comisionCentavos; }
+    public void setComisionCentavos(Long comisionCentavos) { this.comisionCentavos = comisionCentavos; }
 
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }

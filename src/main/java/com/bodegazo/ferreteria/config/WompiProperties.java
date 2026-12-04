@@ -3,6 +3,9 @@ package com.bodegazo.ferreteria.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 /**
  * Llaves de Wompi, leídas de variables de entorno (en Render: Environment).
  *
@@ -26,6 +29,35 @@ public class WompiProperties {
 
     @Value("${app.wompi.events-secret:}")
     private String eventsSecret;
+
+    /** Comisión de Wompi que se le suma al cliente: % + valor fijo, ambos más IVA. */
+    @Value("${app.wompi.comision-porcentaje:2.65}")
+    private BigDecimal comisionPorcentaje;
+
+    @Value("${app.wompi.comision-fija:700}")
+    private BigDecimal comisionFija;
+
+    @Value("${app.wompi.comision-iva:19}")
+    private BigDecimal comisionIva;
+
+    /**
+     * Comisión a sumar para que al negocio le llegue el total completo:
+     * total a cobrar = (total + fijo·(1+IVA)) / (1 − %·(1+IVA)), redondeado
+     * hacia arriba a la centena. Devuelve solo la comisión (cobro − total).
+     */
+    public BigDecimal comisionPara(BigDecimal total) {
+        if (total == null || total.signum() <= 0) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal factorIva = BigDecimal.ONE.add(comisionIva.movePointLeft(2));
+        BigDecimal porcentaje = comisionPorcentaje.movePointLeft(2).multiply(factorIva);
+        BigDecimal fijo = comisionFija.multiply(factorIva);
+        BigDecimal cobro = total.add(fijo).divide(BigDecimal.ONE.subtract(porcentaje), 0, RoundingMode.CEILING);
+        cobro = cobro.divide(CIEN, 0, RoundingMode.CEILING).multiply(CIEN);
+        return cobro.subtract(total).max(BigDecimal.ZERO);
+    }
+
+    private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
     public boolean isConfigurado() {
         return !publicKey.isBlank() && !integritySecret.isBlank() && !eventsSecret.isBlank();

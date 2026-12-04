@@ -120,6 +120,10 @@
           <div class="card card-bodegazo p-4 mb-3">
             <h6 class="fw-bold mb-2"><i class="bi bi-credit-card-fill text-accent me-2"></i>Paga en línea</h6>
             <p class="text-muted small">Paga seguro con tarjeta, PSE, Nequi o Bancolombia a través de Wompi.</p>
+            <div class="small mb-3">
+              <div class="d-flex justify-content-between text-muted"><span>Comisión por pago en línea</span><span><fmt:formatNumber value="${comisionEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+              <div class="d-flex justify-content-between fw-bold"><span>Total a pagar en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+            </div>
             <form action="${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/pagar-wompi" method="post">
               <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
               <button type="submit" class="btn btn-accent btn-lg w-100">

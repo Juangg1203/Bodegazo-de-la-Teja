@@ -132,6 +132,9 @@ public class CarritoController {
         model.addAttribute("totalCarrito", total);
         model.addAttribute("esPersonal", esPersonal);
         model.addAttribute("pagoEnLineaDisponible", wompiProperties.isConfigurado());
+        BigDecimal comision = wompiProperties.comisionPara(total);
+        model.addAttribute("comisionEnLinea", comision);
+        model.addAttribute("totalEnLinea", total.add(comision));
         if (esPersonal) {
             model.addAttribute("clientes", clienteRepository.findAll());
         } else {

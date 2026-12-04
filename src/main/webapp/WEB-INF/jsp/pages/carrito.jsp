@@ -123,7 +123,12 @@
                 <button type="submit" name="pagarAhora" value="true" class="btn btn-accent btn-lg w-100 mt-2" ${empty miCliente ? 'disabled' : ''}>
                   <i class="bi bi-lock-fill me-1"></i> Pagar ahora con Wompi
                 </button>
-                <p class="text-muted small text-center mt-2 mb-2">Tarjeta, PSE, Nequi o Bancolombia. Pagas exactamente el total de arriba.</p>
+                <div class="small mt-2 mb-2">
+                  <div class="d-flex justify-content-between text-muted"><span>Productos</span><span><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                  <div class="d-flex justify-content-between text-muted"><span>Comisión por pago en línea</span><span><fmt:formatNumber value="${comisionEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                  <div class="d-flex justify-content-between fw-bold"><span>Total a pagar en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                  <p class="text-muted text-center mt-2 mb-0">Tarjeta, PSE, Nequi o Bancolombia. Si pagas en la tienda no hay comisión.</p>
+                </div>
                 <button type="submit" class="btn btn-outline-accent w-100" ${empty miCliente ? 'disabled' : ''}>
                   <i class="bi bi-file-earmark-text me-1"></i> Solo guardar como cotización
                 </button>
