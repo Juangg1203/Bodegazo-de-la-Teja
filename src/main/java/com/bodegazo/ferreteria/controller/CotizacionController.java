@@ -122,6 +122,7 @@ public class CotizacionController {
     @PostMapping("/cotizaciones/confirmar")
     @SuppressWarnings("unchecked")
     public String confirmar(@RequestParam(required = false) Long clienteId,
+                             @RequestParam(defaultValue = "false") boolean pagarAhora,
                              @AuthenticationPrincipal CustomUserPrincipal usuario,
                              HttpServletRequest request,
                              RedirectAttributes redirectAttributes) {
@@ -151,6 +152,11 @@ public class CotizacionController {
 
         Long id = cotizacionService.crear(clienteId, usuario.getId(), carrito);
         session.removeAttribute(SESSION_KEY);
+
+        // "Pagar ahora": el cliente sale directo a Wompi con el total exacto del carrito.
+        if (pagarAhora && !esPersonal(usuario) && wompiProperties.isConfigurado()) {
+            return "forward:/cotizaciones/" + id + "/pagar-wompi";
+        }
         redirectAttributes.addFlashAttribute("mensaje", "Cotización #" + id + " creada correctamente.");
         return "redirect:/cotizaciones/" + id;
     }

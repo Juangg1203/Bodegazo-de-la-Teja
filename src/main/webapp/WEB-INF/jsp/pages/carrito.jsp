@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <jsp:include page="/WEB-INF/jsp/fragments/head.jsp"/>
 <body>
 <jsp:include page="/WEB-INF/jsp/fragments/navbar.jsp"/>
@@ -8,9 +9,9 @@
 <main>
   <div class="container py-5">
     <div class="mb-4">
-      <span class="eyebrow">Tu cotización</span>
-      <h1 class="fw-bold mt-2 mb-1"><i class="bi bi-cart-fill text-accent me-2"></i>Carrito de cotización</h1>
-      <p class="text-muted mb-0">Revisa los productos y confirma tu cotización.</p>
+      <span class="eyebrow">Tu compra</span>
+      <h1 class="fw-bold mt-2 mb-1"><i class="bi bi-cart-fill text-accent me-2"></i>Carrito</h1>
+      <p class="text-muted mb-0">Revisa tus productos y cantidades. Los precios son los del catálogo y el total se calcula solo.</p>
     </div>
 
     <c:if test="${not empty mensaje}">
@@ -55,7 +56,13 @@
                       <div class="text-muted small"><code><c:out value="${item.codigo}"/></code></div>
                     </td>
                     <td class="text-end"><fmt:formatNumber value="${item.precioUnitario}" type="currency" currencySymbol="$"/></td>
-                    <td class="text-end"><c:out value="${item.cantidad}"/></td>
+                    <td class="text-end">
+                      <form action="${pageContext.request.contextPath}/cotizaciones/carrito/cantidad/${item.productoId}" method="post" class="d-inline-flex gap-1 justify-content-end">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        <input type="number" name="cantidad" value="<fmt:formatNumber value='${item.cantidad}' groupingUsed='false' maxFractionDigits='2'/>" min="1" step="1" class="form-control form-control-sm text-end" style="width: 80px;" aria-label="Cantidad" onchange="this.form.submit()">
+                        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">OK</button></noscript>
+                      </form>
+                    </td>
                     <td class="text-end fw-bold"><fmt:formatNumber value="${item.subtotal}" type="currency" currencySymbol="$"/></td>
                     <td class="text-end">
                       <form action="${pageContext.request.contextPath}/cotizaciones/carrito/quitar/${item.productoId}" method="post">
@@ -76,7 +83,7 @@
         <div class="total-caja mb-3">
           <div class="rotulo">Total</div>
           <div class="monto"><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$"/></div>
-          <div class="detalle mt-1"><i class="bi bi-info-circle me-1"></i>Valor estimado de tu cotización</div>
+          <div class="detalle mt-1"><i class="bi bi-info-circle me-1"></i>IVA incluido · <c:out value="${fn:length(carrito)}"/> producto(s)</div>
         </div>
 
         <div class="card card-bodegazo p-4">
@@ -111,9 +118,22 @@
               </c:otherwise>
             </c:choose>
 
-            <button type="submit" class="btn btn-accent btn-lg w-100 mt-2" ${(!esPersonal && empty miCliente) ? 'disabled' : ''}>
-              <i class="bi bi-check-circle-fill me-1"></i> Confirmar cotización
-            </button>
+            <c:choose>
+              <c:when test="${!esPersonal && pagoEnLineaDisponible}">
+                <button type="submit" name="pagarAhora" value="true" class="btn btn-accent btn-lg w-100 mt-2" ${empty miCliente ? 'disabled' : ''}>
+                  <i class="bi bi-lock-fill me-1"></i> Pagar ahora con Wompi
+                </button>
+                <p class="text-muted small text-center mt-2 mb-2">Tarjeta, PSE, Nequi o Bancolombia. Pagas exactamente el total de arriba.</p>
+                <button type="submit" class="btn btn-outline-accent w-100" ${empty miCliente ? 'disabled' : ''}>
+                  <i class="bi bi-file-earmark-text me-1"></i> Solo guardar como cotización
+                </button>
+              </c:when>
+              <c:otherwise>
+                <button type="submit" class="btn btn-accent btn-lg w-100 mt-2" ${(!esPersonal && empty miCliente) ? 'disabled' : ''}>
+                  <i class="bi bi-check-circle-fill me-1"></i> Confirmar cotización
+                </button>
+              </c:otherwise>
+            </c:choose>
           </form>
         </div>
         </div>

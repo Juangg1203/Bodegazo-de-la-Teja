@@ -85,15 +85,22 @@ public class CotizacionServiceImpl implements CotizacionService {
             Producto producto = productoRepository.findById(item.getProductoId())
                     .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + item.getProductoId()));
 
+            if (item.getCantidad() == null || item.getCantidad().signum() <= 0) {
+                throw new IllegalArgumentException("Cantidad no válida para " + producto.getNombre());
+            }
+            // El precio sale siempre del catálogo, nunca de lo que mande el navegador.
+            BigDecimal precio = producto.getPrecioVenta();
+            BigDecimal subtotalRenglon = precio.multiply(item.getCantidad());
+
             DetalleCotizacion detalle = new DetalleCotizacion();
             detalle.setCotizacion(cotizacion);
             detalle.setProducto(producto);
             detalle.setCantidad(item.getCantidad());
-            detalle.setPrecioUnitario(item.getPrecioUnitario());
-            detalle.setSubtotal(item.getSubtotal());
+            detalle.setPrecioUnitario(precio);
+            detalle.setSubtotal(subtotalRenglon);
             cotizacion.getDetalles().add(detalle);
 
-            subtotal = subtotal.add(item.getSubtotal());
+            subtotal = subtotal.add(subtotalRenglon);
         }
 
         // El IVA ya viene incluido dentro del precio de cada producto —

@@ -159,7 +159,7 @@
               <input type="hidden" name="productoId" value="${producto.id}">
               <input type="number" name="cantidad" value="1" min="1" step="1" class="form-control cantidad-input" aria-label="Cantidad">
               <button type="submit" class="btn btn-outline-accent">
-                <i class="bi bi-cart-plus-fill me-1"></i> Agregar a cotización
+                <i class="bi bi-cart-plus-fill me-1"></i> Agregar al carrito
               </button>
             </form>
           </sec:authorize>

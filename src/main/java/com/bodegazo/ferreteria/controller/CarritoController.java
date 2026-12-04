@@ -1,5 +1,6 @@
 package com.bodegazo.ferreteria.controller;
 
+import com.bodegazo.ferreteria.config.WompiProperties;
 import com.bodegazo.ferreteria.dto.ItemCarritoDTO;
 import com.bodegazo.ferreteria.entity.Producto;
 import com.bodegazo.ferreteria.exception.RecursoNoEncontradoException;
@@ -33,8 +34,11 @@ public class CarritoController {
 
     private final ProductoRepository productoRepository;
     private final ClienteRepository clienteRepository;
+    private final WompiProperties wompiProperties;
 
-    public CarritoController(ProductoRepository productoRepository, ClienteRepository clienteRepository) {
+    public CarritoController(ProductoRepository productoRepository, ClienteRepository clienteRepository,
+                             WompiProperties wompiProperties) {
+        this.wompiProperties = wompiProperties;
         this.productoRepository = productoRepository;
         this.clienteRepository = clienteRepository;
     }
@@ -60,6 +64,12 @@ public class CarritoController {
         Producto producto = productoRepository.findById(productoId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Producto no encontrado con id: " + productoId));
 
+        if (!cantidadValida(cantidad)) {
+            redirectAttributes.addFlashAttribute("error", "La cantidad debe ser mayor que cero.");
+            String referer = request.getHeader("Referer");
+            return "redirect:" + (referer != null ? referer : "/productos");
+        }
+
         List<ItemCarritoDTO> carrito = obtenerCarrito(request.getSession());
         ItemCarritoDTO existente = carrito.stream()
                 .filter(i -> i.getProductoId().equals(productoId))
@@ -73,7 +83,7 @@ public class CarritoController {
                     producto.getPrecioVenta(), cantidad));
         }
 
-        redirectAttributes.addFlashAttribute("mensaje", "Se agregó \"" + producto.getNombre() + "\" a tu cotización.");
+        redirectAttributes.addFlashAttribute("mensaje", "Se agregó \"" + producto.getNombre() + "\" a tu carrito.");
         String referer = request.getHeader("Referer");
         return "redirect:" + (referer != null ? referer : "/productos");
     }
@@ -85,9 +95,31 @@ public class CarritoController {
         return "redirect:/cotizaciones/carrito";
     }
 
+    @PostMapping("/cotizaciones/carrito/cantidad/{productoId}")
+    public String cambiarCantidad(@PathVariable Long productoId, @RequestParam BigDecimal cantidad,
+                                  HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        if (!cantidadValida(cantidad)) {
+            redirectAttributes.addFlashAttribute("error", "La cantidad debe ser mayor que cero.");
+            return "redirect:/cotizaciones/carrito";
+        }
+        obtenerCarrito(request.getSession()).stream()
+                .filter(i -> i.getProductoId().equals(productoId))
+                .findFirst()
+                .ifPresent(i -> i.setCantidad(cantidad));
+        return "redirect:/cotizaciones/carrito";
+    }
+
     @GetMapping("/cotizaciones/carrito")
     public String verCarrito(@AuthenticationPrincipal CustomUserPrincipal usuario, HttpServletRequest request, Model model) {
         List<ItemCarritoDTO> carrito = obtenerCarrito(request.getSession());
+
+        // Siempre con el precio vigente del catálogo (si el administrador lo
+        // cambió después de agregar el producto, el carrito se actualiza).
+        carrito.removeIf(item -> productoRepository.findById(item.getProductoId()).isEmpty());
+        for (ItemCarritoDTO item : carrito) {
+            productoRepository.findById(item.getProductoId())
+                    .ifPresent(p -> item.setPrecioUnitario(p.getPrecioVenta()));
+        }
         BigDecimal total = carrito.stream().map(ItemCarritoDTO::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
 
         boolean esPersonal = usuario.getAuthorities().stream()
@@ -95,15 +127,21 @@ public class CarritoController {
                         || a.getAuthority().equals("ROLE_JEFE_BODEGA")
                         || a.getAuthority().equals("ROLE_ADMINISTRADOR"));
 
-        model.addAttribute("pageTitle", "Carrito de cotización");
+        model.addAttribute("pageTitle", "Carrito");
         model.addAttribute("carrito", carrito);
         model.addAttribute("totalCarrito", total);
         model.addAttribute("esPersonal", esPersonal);
+        model.addAttribute("pagoEnLineaDisponible", wompiProperties.isConfigurado());
         if (esPersonal) {
             model.addAttribute("clientes", clienteRepository.findAll());
         } else {
             model.addAttribute("miCliente", clienteRepository.findByUsuarioId(usuario.getId()).orElse(null));
         }
         return "pages/carrito";
+    }
+
+    /** Cantidades positivas y razonables (evita totales negativos o absurdos). */
+    static boolean cantidadValida(BigDecimal cantidad) {
+        return cantidad != null && cantidad.signum() > 0 && cantidad.compareTo(BigDecimal.valueOf(100000)) <= 0;
     }
 }

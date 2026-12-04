@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <footer class="bodegazo-footer mt-auto pt-5">
   <div class="container pt-3">
     <div class="row gy-5">
@@ -76,7 +77,11 @@
   <c:if test="${not empty sessionScope.carritoCotizacion and pageContext.request.requestURI.indexOf('/carrito') lt 0}">
     <a href="${pageContext.request.contextPath}/cotizaciones/carrito" class="carrito-flotante" aria-label="Ver carrito de cotización">
       <i class="bi bi-cart-fill"></i>
-      <span>Carrito</span>
+      <c:set var="totalFlotante" value="${0}"/>
+      <c:forEach var="it" items="${sessionScope.carritoCotizacion}">
+        <c:set var="totalFlotante" value="${totalFlotante + it.subtotal}"/>
+      </c:forEach>
+      <span>Carrito · <fmt:formatNumber value="${totalFlotante}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
       <span class="carrito-cuenta"><c:out value="${fn:length(sessionScope.carritoCotizacion)}"/></span>
     </a>
   </c:if>
