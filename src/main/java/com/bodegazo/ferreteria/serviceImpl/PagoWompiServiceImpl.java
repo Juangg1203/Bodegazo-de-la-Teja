@@ -2,10 +2,12 @@ package com.bodegazo.ferreteria.serviceImpl;
 
 import com.bodegazo.ferreteria.config.WompiProperties;
 import com.bodegazo.ferreteria.entity.Cotizacion;
+import com.bodegazo.ferreteria.entity.DetalleCotizacion;
 import com.bodegazo.ferreteria.entity.PagoWompi;
 import com.bodegazo.ferreteria.entity.Venta;
 import com.bodegazo.ferreteria.exception.RecursoNoEncontradoException;
 import com.bodegazo.ferreteria.repository.CotizacionRepository;
+import com.bodegazo.ferreteria.repository.InventarioRepository;
 import com.bodegazo.ferreteria.repository.PagoWompiRepository;
 import com.bodegazo.ferreteria.service.CotizacionService;
 import com.bodegazo.ferreteria.service.PagoWompiService;
@@ -42,6 +44,7 @@ public class PagoWompiServiceImpl implements PagoWompiService {
 
     private final PagoWompiRepository pagoRepository;
     private final CotizacionRepository cotizacionRepository;
+    private final InventarioRepository inventarioRepository;
     private final CotizacionService cotizacionService;
     private final WompiProperties wompi;
     private final TransactionTemplate transactionTemplate;
@@ -50,7 +53,8 @@ public class PagoWompiServiceImpl implements PagoWompiService {
 
     public PagoWompiServiceImpl(PagoWompiRepository pagoRepository, CotizacionRepository cotizacionRepository,
                                 CotizacionService cotizacionService, WompiProperties wompi,
-                                TransactionTemplate transactionTemplate) {
+                                TransactionTemplate transactionTemplate, InventarioRepository inventarioRepository) {
+        this.inventarioRepository = inventarioRepository;
         this.pagoRepository = pagoRepository;
         this.cotizacionRepository = cotizacionRepository;
         this.cotizacionService = cotizacionService;
@@ -65,6 +69,16 @@ public class PagoWompiServiceImpl implements PagoWompiService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cotización no encontrada con id: " + cotizacionId));
         if (!Cotizacion.PENDIENTE.equals(cotizacion.getEstado())) {
             throw new IllegalStateException("Esta cotización ya no está pendiente de pago.");
+        }
+        // No cobrar lo que no hay en bodega.
+        for (DetalleCotizacion d : cotizacion.getDetalles()) {
+            inventarioRepository.findByProductoId(d.getProducto().getId()).ifPresent(inv -> {
+                if (inv.getStockActual().compareTo(d.getCantidad()) < 0) {
+                    throw new IllegalStateException("Por ahora solo tenemos "
+                            + inv.getStockActual().stripTrailingZeros().toPlainString() + " de "
+                            + d.getProducto().getNombre() + ". Escríbenos para ayudarte con tu pedido.");
+                }
+            });
         }
         PagoWompi pago = new PagoWompi();
         pago.setCotizacionId(cotizacionId);

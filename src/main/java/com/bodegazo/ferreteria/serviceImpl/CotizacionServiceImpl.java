@@ -160,7 +160,7 @@ public class CotizacionServiceImpl implements CotizacionService {
             // por la misma cotización.
             throw new IllegalStateException("La cotización #" + id + " ya no está pendiente.");
         }
-        return generarVenta(cotizacion, usuario, metodoPago);
+        return generarVenta(cotizacion, usuario, metodoPago, false);
     }
 
     @Override
@@ -171,7 +171,7 @@ public class CotizacionServiceImpl implements CotizacionService {
         if (!Cotizacion.PENDIENTE.equals(cotizacion.getEstado())) {
             return null;
         }
-        return generarVenta(cotizacion, cotizacion.getUsuario(), metodoPago);
+        return generarVenta(cotizacion, cotizacion.getUsuario(), metodoPago, true);
     }
 
     @Override
@@ -182,7 +182,7 @@ public class CotizacionServiceImpl implements CotizacionService {
                 .orElse(false);
     }
 
-    private Long generarVenta(Cotizacion cotizacion, Usuario usuario, String metodoPago) {
+    private Long generarVenta(Cotizacion cotizacion, Usuario usuario, String metodoPago, boolean yaPagada) {
         Venta venta = new Venta();
         venta.setCliente(cotizacion.getCliente());
         venta.setUsuario(usuario);
@@ -207,6 +207,15 @@ public class CotizacionServiceImpl implements CotizacionService {
             if (inventario != null) {
                 BigDecimal stockAnterior = inventario.getStockActual();
                 BigDecimal stockNuevo = stockAnterior.subtract(dc.getCantidad());
+                if (stockNuevo.signum() < 0) {
+                    if (!yaPagada) {
+                        throw new IllegalStateException("No hay suficiente inventario de "
+                                + dc.getProducto().getNombre() + " (quedan " + stockAnterior.stripTrailingZeros().toPlainString() + ").");
+                    }
+                    // El cliente ya pagó en línea: la venta se registra igual y el
+                    // inventario queda en cero para que la bodega lo repare.
+                    stockNuevo = BigDecimal.ZERO;
+                }
                 inventario.setStockActual(stockNuevo);
                 inventarioRepository.save(inventario);
 
