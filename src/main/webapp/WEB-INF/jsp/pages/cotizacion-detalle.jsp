@@ -25,6 +25,9 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       </div>
     </c:if>
+    <c:if test="${not empty error}">
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i><c:out value="${error}"/></div>
+    </c:if>
 
     <div class="row g-4">
       <div class="col-lg-8">
@@ -112,6 +115,19 @@
           </div>
           <p class="text-muted small text-end mb-0">IVA incluido</p>
         </div>
+
+        <c:if test="${puedePagarEnLinea}">
+          <div class="card card-bodegazo p-4 mb-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-credit-card-fill text-accent me-2"></i>Paga en línea</h6>
+            <p class="text-muted small">Paga seguro con tarjeta, PSE, Nequi o Bancolombia a través de Wompi.</p>
+            <form action="${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/pagar-wompi" method="post">
+              <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+              <button type="submit" class="btn btn-accent btn-lg w-100">
+                <i class="bi bi-lock-fill me-1"></i> Pagar con Wompi
+              </button>
+            </form>
+          </div>
+        </c:if>
       </div>
     </div>
   </div>

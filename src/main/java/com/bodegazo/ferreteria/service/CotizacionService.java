@@ -23,4 +23,14 @@ public interface CotizacionService {
     Long aceptar(Long id, Long usuarioId, String metodoPago);
 
     void rechazar(Long id);
+
+    /**
+     * Acepta la cotización porque el cliente ya la pagó en línea (Wompi).
+     * La venta queda a nombre del usuario que creó la cotización.
+     * Devuelve null si la cotización ya no estaba PENDIENTE.
+     */
+    Long aceptarPorPagoEnLinea(Long id, String metodoPago);
+
+    /** true si la cotización es del cliente asociado a ese usuario. */
+    boolean esDelUsuario(Long cotizacionId, Long usuarioId);
 }

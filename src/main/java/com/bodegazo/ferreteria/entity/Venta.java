@@ -21,6 +21,7 @@ public class Venta {
     public static final String PAGO_TRANSFERENCIA = "TRANSFERENCIA";
     public static final String PAGO_NEQUI = "NEQUI";
     public static final String PAGO_DAVIPLATA = "DAVIPLATA";
+    public static final String PAGO_WOMPI = "WOMPI";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

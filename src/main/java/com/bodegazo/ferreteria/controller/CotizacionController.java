@@ -7,6 +7,7 @@ import com.bodegazo.ferreteria.entity.Cliente;
 import com.bodegazo.ferreteria.repository.ClienteRepository;
 import com.bodegazo.ferreteria.security.CustomUserPrincipal;
 import com.bodegazo.ferreteria.service.CotizacionService;
+import com.bodegazo.ferreteria.config.WompiProperties;
 import com.bodegazo.ferreteria.utils.PdfGeneratorUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -43,12 +46,14 @@ public class CotizacionController {
     private final CotizacionService cotizacionService;
     private final ClienteRepository clienteRepository;
     private final PdfGeneratorUtil pdfGeneratorUtil;
+    private final WompiProperties wompiProperties;
 
     public CotizacionController(CotizacionService cotizacionService, ClienteRepository clienteRepository,
-                                 PdfGeneratorUtil pdfGeneratorUtil) {
+                                 PdfGeneratorUtil pdfGeneratorUtil, WompiProperties wompiProperties) {
         this.cotizacionService = cotizacionService;
         this.clienteRepository = clienteRepository;
         this.pdfGeneratorUtil = pdfGeneratorUtil;
+        this.wompiProperties = wompiProperties;
     }
 
     private boolean esPersonal(CustomUserPrincipal usuario) {
@@ -81,18 +86,30 @@ public class CotizacionController {
         return "pages/cotizaciones-lista";
     }
 
+    /** El personal ve todas las cotizaciones; un cliente solo las suyas. */
+    private void verificarAcceso(Long cotizacionId, CustomUserPrincipal usuario) {
+        if (!esPersonal(usuario) && !cotizacionService.esDelUsuario(cotizacionId, usuario.getId())) {
+            throw new AccessDeniedException("No puedes ver esta cotización.");
+        }
+    }
+
     @GetMapping("/cotizaciones/{id}")
     public String detalle(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario, Model model) {
+        verificarAcceso(id, usuario);
         CotizacionDetalleDTO detalle = cotizacionService.obtenerDetalle(id);
         model.addAttribute("pageTitle", "Cotización #" + id);
         model.addAttribute("cotizacion", detalle);
         model.addAttribute("esPersonal", esPersonal(usuario));
+        model.addAttribute("puedePagarEnLinea", wompiProperties.isConfigurado()
+                && "PENDIENTE".equals(detalle.getEstado())
+                && cotizacionService.esDelUsuario(id, usuario.getId()));
         return "pages/cotizacion-detalle";
     }
 
     @GetMapping("/cotizaciones/{id}/pdf")
     @ResponseBody
-    public ResponseEntity<byte[]> descargarPdf(@PathVariable Long id) {
+    public ResponseEntity<byte[]> descargarPdf(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario) {
+        verificarAcceso(id, usuario);
         CotizacionDetalleDTO detalle = cotizacionService.obtenerDetalle(id);
         byte[] pdf = pdfGeneratorUtil.generarCotizacionPdf(detalle);
 
@@ -104,7 +121,7 @@ public class CotizacionController {
 
     @PostMapping("/cotizaciones/confirmar")
     @SuppressWarnings("unchecked")
-    public String confirmar(@RequestParam Long clienteId,
+    public String confirmar(@RequestParam(required = false) Long clienteId,
                              @AuthenticationPrincipal CustomUserPrincipal usuario,
                              HttpServletRequest request,
                              RedirectAttributes redirectAttributes) {
@@ -118,6 +135,20 @@ public class CotizacionController {
             return "redirect:/cotizaciones/carrito";
         }
 
+        // Un cliente solo puede crear cotizaciones a su propio nombre,
+        // sin importar el clienteId que venga en el formulario.
+        if (!esPersonal(usuario)) {
+            Cliente propio = clienteRepository.findByUsuarioId(usuario.getId()).orElse(null);
+            if (propio == null) {
+                redirectAttributes.addFlashAttribute("error", "Tu cuenta aún no tiene un registro de cliente asociado.");
+                return "redirect:/cotizaciones/carrito";
+            }
+            clienteId = propio.getId();
+        } else if (clienteId == null) {
+            redirectAttributes.addFlashAttribute("error", "Selecciona un cliente.");
+            return "redirect:/cotizaciones/carrito";
+        }
+
         Long id = cotizacionService.crear(clienteId, usuario.getId(), carrito);
         session.removeAttribute(SESSION_KEY);
         redirectAttributes.addFlashAttribute("mensaje", "Cotización #" + id + " creada correctamente.");
@@ -125,16 +156,22 @@ public class CotizacionController {
     }
 
     @PostMapping("/cotizaciones/{id}/aceptar")
+    @PreAuthorize("hasAnyRole('EMPLEADO','JEFE_BODEGA','ADMINISTRADOR')")
     public String aceptar(@PathVariable Long id, @RequestParam String metodoPago,
                            @AuthenticationPrincipal CustomUserPrincipal usuario,
                            RedirectAttributes redirectAttributes) {
-        Long ventaId = cotizacionService.aceptar(id, usuario.getId(), metodoPago);
-        redirectAttributes.addFlashAttribute("mensaje",
-                "Cotización aceptada. Se generó la venta #" + ventaId + " y se descontó el inventario.");
+        try {
+            Long ventaId = cotizacionService.aceptar(id, usuario.getId(), metodoPago);
+            redirectAttributes.addFlashAttribute("mensaje",
+                    "Cotización aceptada. Se generó la venta #" + ventaId + " y se descontó el inventario.");
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/cotizaciones/" + id;
     }
 
     @PostMapping("/cotizaciones/{id}/rechazar")
+    @PreAuthorize("hasAnyRole('EMPLEADO','JEFE_BODEGA','ADMINISTRADOR')")
     public String rechazar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         cotizacionService.rechazar(id);
         redirectAttributes.addFlashAttribute("mensaje", "Cotización rechazada.");

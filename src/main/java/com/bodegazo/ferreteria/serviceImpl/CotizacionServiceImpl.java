@@ -148,7 +148,34 @@ public class CotizacionServiceImpl implements CotizacionService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cotización no encontrada con id: " + id));
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado con id: " + usuarioId));
+        if (!Cotizacion.PENDIENTE.equals(cotizacion.getEstado())) {
+            // Evita generar dos ventas (y descontar dos veces el inventario)
+            // por la misma cotización.
+            throw new IllegalStateException("La cotización #" + id + " ya no está pendiente.");
+        }
+        return generarVenta(cotizacion, usuario, metodoPago);
+    }
 
+    @Override
+    @Transactional
+    public Long aceptarPorPagoEnLinea(Long id, String metodoPago) {
+        Cotizacion cotizacion = cotizacionRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Cotización no encontrada con id: " + id));
+        if (!Cotizacion.PENDIENTE.equals(cotizacion.getEstado())) {
+            return null;
+        }
+        return generarVenta(cotizacion, cotizacion.getUsuario(), metodoPago);
+    }
+
+    @Override
+    public boolean esDelUsuario(Long cotizacionId, Long usuarioId) {
+        return cotizacionRepository.findById(cotizacionId)
+                .map(c -> c.getCliente().getUsuario() != null
+                        && c.getCliente().getUsuario().getId().equals(usuarioId))
+                .orElse(false);
+    }
+
+    private Long generarVenta(Cotizacion cotizacion, Usuario usuario, String metodoPago) {
         Venta venta = new Venta();
         venta.setCliente(cotizacion.getCliente());
         venta.setUsuario(usuario);

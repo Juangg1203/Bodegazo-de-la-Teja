@@ -260,6 +260,25 @@ CREATE TABLE cotizaciones (
 CREATE INDEX idx_cotizaciones_cliente ON cotizaciones(cliente_id);
 
 -- =====================================================================
+-- 13b. PAGOS EN LÍNEA (WOMPI)
+-- =====================================================================
+CREATE TABLE pagos_wompi (
+    id                  BIGSERIAL PRIMARY KEY,
+    cotizacion_id       BIGINT NOT NULL REFERENCES cotizaciones(id) ON DELETE RESTRICT,
+    referencia          VARCHAR(60) NOT NULL UNIQUE,
+    monto_centavos      BIGINT NOT NULL CHECK (monto_centavos > 0),
+    estado              VARCHAR(20) NOT NULL DEFAULT 'PENDING',  -- PENDING, APPROVED, DECLINED, VOIDED, ERROR
+    transaccion_id      VARCHAR(60),
+    metodo              VARCHAR(30),
+    venta_id            BIGINT REFERENCES ventas(id) ON DELETE SET NULL,
+    observacion         VARCHAR(255),
+    fecha_creacion      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    fecha_actualizacion TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_pagos_wompi_cotizacion ON pagos_wompi(cotizacion_id);
+
+-- =====================================================================
 -- 14. DETALLE COTIZACIONES
 -- =====================================================================
 CREATE TABLE detalle_cotizaciones (

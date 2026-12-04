@@ -3,6 +3,7 @@ package com.bodegazo.ferreteria.security;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -102,6 +103,9 @@ public class SecurityConfig {
                 // públicas declaradas más abajo.
                 .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR, DispatcherType.INCLUDE).permitAll()
                 .requestMatchers(RECURSOS_PUBLICOS).permitAll()
+                // Wompi avisa aquí el resultado de los pagos; no trae sesión,
+                // su autenticidad se verifica con el checksum del evento.
+                .requestMatchers(HttpMethod.POST, "/pagos/wompi/eventos").permitAll()
                 .requestMatchers("/dashboard/**").authenticated()
                 .requestMatchers("/perfil/**").authenticated()
                 .requestMatchers("/calculadora-mantos", "/calculadora-tejas", "/calculadora-tejas/pdf")
@@ -153,7 +157,9 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex
                 .accessDeniedPage("/error/403")
             )
-            // CSRF habilitado por defecto (protección para todos los formularios JSP).
+            // CSRF habilitado por defecto (protección para todos los formularios JSP),
+            // salvo el aviso de Wompi, que llega desde sus servidores.
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/pagos/wompi/eventos"))
             // XSS: mitigado mediante escape automático en JSTL <c:out> y cabeceras
             // de seguridad por defecto de Spring Security (X-Content-Type-Options,
             // X-Frame-Options, etc.), configuradas a continuación.
