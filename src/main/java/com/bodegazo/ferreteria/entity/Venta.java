@@ -19,6 +19,8 @@ public class Venta {
     public static final String PAGO_CONTRAENTREGA = "CONTRAENTREGA";
     public static final String PAGO_TARJETA = "TARJETA";
     public static final String PAGO_TRANSFERENCIA = "TRANSFERENCIA";
+    public static final String PAGO_NEQUI = "NEQUI";
+    public static final String PAGO_DAVIPLATA = "DAVIPLATA";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

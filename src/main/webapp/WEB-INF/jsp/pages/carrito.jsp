@@ -7,7 +7,11 @@
 
 <main>
   <div class="container py-5">
-    <h1 class="fw-bold mb-4"><i class="bi bi-cart-fill text-accent me-2"></i>Carrito de cotización</h1>
+    <div class="mb-4">
+      <span class="eyebrow">Tu cotización</span>
+      <h1 class="fw-bold mt-2 mb-1"><i class="bi bi-cart-fill text-accent me-2"></i>Carrito de cotización</h1>
+      <p class="text-muted mb-0">Revisa los productos y confirma tu cotización.</p>
+    </div>
 
     <c:if test="${not empty mensaje}">
       <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -16,18 +20,21 @@
       </div>
     </c:if>
     <c:if test="${not empty error}">
-      <div class="alert alert-danger"><c:out value="${error}"/></div>
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i><c:out value="${error}"/></div>
     </c:if>
 
     <c:choose>
       <c:when test="${empty carrito}">
-        <div class="text-center text-muted py-5">
-          <i class="bi bi-cart-x fs-1 d-block mb-3"></i>
-          <p class="mb-3">Aún no has agregado productos a tu cotización.</p>
-          <a href="${pageContext.request.contextPath}/productos" class="btn btn-accent">Ver catálogo</a>
+        <div class="estado-vacio">
+          <span class="icono-vacio"><i class="bi bi-cart-x"></i></span>
+          <h3>Tu carrito está vacío</h3>
+          <p class="mb-4">Aún no has agregado productos a tu cotización.</p>
+          <a href="${pageContext.request.contextPath}/productos" class="btn btn-accent">Ver catálogo <i class="bi bi-arrow-right ms-1"></i></a>
         </div>
       </c:when>
       <c:otherwise>
+        <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
         <div class="card card-bodegazo p-0 overflow-hidden mb-4">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -44,7 +51,7 @@
                 <c:forEach var="item" items="${carrito}">
                   <tr>
                     <td>
-                      <c:out value="${item.nombre}"/>
+                      <span class="fw-bold"><c:out value="${item.nombre}"/></span>
                       <div class="text-muted small"><code><c:out value="${item.codigo}"/></code></div>
                     </td>
                     <td class="text-end"><fmt:formatNumber value="${item.precioUnitario}" type="currency" currencySymbol="$"/></td>
@@ -53,7 +60,7 @@
                     <td class="text-end">
                       <form action="${pageContext.request.contextPath}/cotizaciones/carrito/quitar/${item.productoId}" method="post">
                         <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash-fill"></i></button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Quitar del carrito" aria-label="Quitar del carrito"><i class="bi bi-trash-fill"></i></button>
                       </form>
                     </td>
                   </tr>
@@ -63,17 +70,17 @@
           </div>
         </div>
 
-        <div class="row justify-content-end mb-4">
-          <div class="col-md-5">
-            <div class="card card-bodegazo p-3 text-center">
-              <p class="text-muted small mb-1">Total</p>
-              <h3 class="fw-bold text-accent mb-0"><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$"/></h3>
-            </div>
-          </div>
+        </div>
+        <div class="col-lg-4">
+        <div class="resumen-total">
+        <div class="total-caja mb-3">
+          <div class="rotulo">Total</div>
+          <div class="monto"><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$"/></div>
+          <div class="detalle mt-1"><i class="bi bi-info-circle me-1"></i>Valor estimado de tu cotización</div>
         </div>
 
         <div class="card card-bodegazo p-4">
-          <h5 class="fw-bold mb-3">Confirmar cotización</h5>
+          <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-check text-accent me-2"></i>Confirmar cotización</h5>
           <form action="${pageContext.request.contextPath}/cotizaciones/confirmar" method="post">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
@@ -104,10 +111,13 @@
               </c:otherwise>
             </c:choose>
 
-            <button type="submit" class="btn btn-accent w-100 mt-2" ${(!esPersonal && empty miCliente) ? 'disabled' : ''}>
+            <button type="submit" class="btn btn-accent btn-lg w-100 mt-2" ${(!esPersonal && empty miCliente) ? 'disabled' : ''}>
               <i class="bi bi-check-circle-fill me-1"></i> Confirmar cotización
             </button>
           </form>
+        </div>
+        </div>
+        </div>
         </div>
       </c:otherwise>
     </c:choose>

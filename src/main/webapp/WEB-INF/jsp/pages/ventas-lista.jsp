@@ -7,7 +7,21 @@
 
 <main>
   <div class="container py-5">
-    <h1 class="fw-bold mb-4"><i class="bi bi-receipt text-accent me-2"></i>Ventas</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <h1 class="fw-bold mb-0"><i class="bi bi-receipt text-accent me-2"></i>Ventas</h1>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="${pageContext.request.contextPath}/ventas/cuaderno" class="btn btn-accent">
+          <i class="bi bi-camera-fill me-1"></i> Cargar ventas del cuaderno
+        </a>
+        <a href="${pageContext.request.contextPath}/ventas/rapida" class="btn btn-outline-accent">
+          <i class="bi bi-lightning-charge-fill me-1"></i> Venta rápida
+        </a>
+      </div>
+    </div>
+
+    <c:if test="${not empty mensaje}">
+      <div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i><c:out value="${mensaje}"/></div>
+    </c:if>
 
     <div class="card card-bodegazo p-0 overflow-hidden">
       <div class="table-responsive">
@@ -28,7 +42,7 @@
               <tr>
                 <td>#<c:out value="${v.id}"/></td>
                 <td><c:out value="${v.clienteNombre}"/></td>
-                <td><fmt:formatDate value="${v.fecha}" pattern="dd/MM/yyyy HH:mm"/></td>
+                <td><c:out value="${v.fechaFormateada}"/></td>
                 <td><c:out value="${v.metodoPago}"/></td>
                 <td class="text-end fw-bold"><fmt:formatNumber value="${v.total}" type="currency" currencySymbol="$"/></td>
                 <td class="text-center">

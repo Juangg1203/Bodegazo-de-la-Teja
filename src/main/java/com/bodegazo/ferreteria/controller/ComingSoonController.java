@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * Placeholder temporal para secciones que aún no se han desarrollado
- * (calculadoras, registro, recuperación de contraseña). Evita enlaces
+ * (por ahora, recuperación de contraseña; el registro ya vive en RegistroController). Evita enlaces
  * rotos (404) en la navegación mientras se completan las siguientes
  * entregas. Cada una de estas rutas se reemplazará por su controller
  * real cuando se implemente esa funcionalidad específica.
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ComingSoonController {
 
-    @GetMapping({"/registro", "/recuperar-password"})
+    @GetMapping({"/recuperar-password"})
     public String enConstruccion(Model model) {
         model.addAttribute("pageTitle", "Próximamente");
         return "pages/en-construccion";

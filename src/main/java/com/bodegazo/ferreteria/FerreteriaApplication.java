@@ -17,6 +17,9 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 public class FerreteriaApplication extends SpringBootServletInitializer {
 
     public static void main(String[] args) {
+        // En algunos Windows la conexión por IPv6 hacia Google se queda colgada; IPv4 funciona siempre.
+        System.setProperty("java.net.preferIPv4Stack", "true");
+        System.setProperty("java.awt.headless", "true");
         SpringApplication.run(FerreteriaApplication.class, args);
     }
 

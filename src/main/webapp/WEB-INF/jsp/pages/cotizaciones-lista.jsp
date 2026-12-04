@@ -7,9 +7,19 @@
 
 <main>
   <div class="container py-5">
-    <h1 class="fw-bold mb-4"><i class="bi bi-file-earmark-text-fill text-accent me-2"></i>
-      <c:out value="${esPersonal ? 'Cotizaciones' : 'Mis cotizaciones'}"/>
-    </h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <h1 class="fw-bold mb-0"><i class="bi bi-file-earmark-text-fill text-accent me-2"></i>
+        <c:out value="${esPersonal ? 'Cotizaciones' : 'Mis cotizaciones'}"/>
+      </h1>
+      <div class="d-flex gap-2">
+        <a href="${pageContext.request.contextPath}/productos" class="btn btn-outline-accent">
+          <i class="bi bi-grid-3x3-gap-fill me-1"></i> Catálogo
+        </a>
+        <a href="${pageContext.request.contextPath}/cotizaciones/carrito" class="btn btn-accent">
+          <i class="bi bi-cart-fill me-1"></i> Ver carrito
+        </a>
+      </div>
+    </div>
 
     <c:if test="${not empty mensaje}">
       <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -37,7 +47,7 @@
               <tr>
                 <td>#<c:out value="${cot.id}"/></td>
                 <c:if test="${esPersonal}"><td><c:out value="${cot.clienteNombre}"/></td></c:if>
-                <td><fmt:formatDate value="${cot.fechaEmision}" pattern="dd/MM/yyyy"/></td>
+                <td><c:out value="${cot.fechaEmisionFormateada}"/></td>
                 <td><c:out value="${cot.fechaValidez}"/></td>
                 <td class="text-end fw-bold"><fmt:formatNumber value="${cot.total}" type="currency" currencySymbol="$"/></td>
                 <td class="text-center">

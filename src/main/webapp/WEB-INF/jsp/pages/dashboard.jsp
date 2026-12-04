@@ -7,13 +7,11 @@
 
 <main>
   <div class="container py-5">
-    <h1 class="fw-bold mb-1">¡Bienvenido, <c:out value="${usuario.nombre}"/>!</h1>
-    <p class="text-muted mb-4">
-      <c:out value="${usuario.correo}"/>
-      <c:forEach var="rol" items="${usuario.authorities}">
-        <span class="badge bg-secondary ms-1"><c:out value="${rol.authority}"/></span>
-      </c:forEach>
-    </p>
+    <div class="panel-bienvenida">
+      <span class="eyebrow" style="color: var(--bz-sol);">Panel</span>
+      <h1 class="fw-bold mt-2 mb-1">¡Bienvenido, <c:out value="${usuario.nombre}"/>!</h1>
+      <p class="text-muted mb-0">Tus opciones principales están en el menú de arriba.</p>
+    </div>
 
     <!-- ================= ADMINISTRADOR: panel administrativo, estadísticas y control ================= -->
     <c:if test="${esAdmin}">
@@ -24,61 +22,46 @@
           La venta, cotización y consulta del catálogo son funciones operativas de Empleados, Jefe de Bodega y Clientes.
         </div>
       </div>
-      <h5 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-accent me-2"></i>Reportes generales</h5>
+      <h5 class="titulo-seccion"><i class="bi bi-graph-up-arrow text-accent"></i>Reportes generales</h5>
       <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
-          <div class="card card-bodegazo p-3 text-center">
-            <i class="bi bi-grid-3x3-gap-fill fs-3 text-accent mb-1"></i>
-            <h3 class="fw-bold mb-0"><c:out value="${totalProductos}"/></h3>
-            <p class="text-muted small mb-0">Productos</p>
+          <div class="card card-bodegazo stat-card">
+            <span class="stat-icono"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+            <div>
+              <div class="stat-valor"><c:out value="${totalProductos}"/></div>
+              <div class="stat-label">Productos</div>
+            </div>
           </div>
         </div>
         <div class="col-6 col-md-3">
-          <div class="card card-bodegazo p-3 text-center">
-            <i class="bi bi-people-fill fs-3 text-accent mb-1"></i>
-            <h3 class="fw-bold mb-0"><c:out value="${totalUsuarios}"/></h3>
-            <p class="text-muted small mb-0">Usuarios</p>
+          <div class="card card-bodegazo stat-card">
+            <span class="stat-icono"><i class="bi bi-people-fill"></i></span>
+            <div>
+              <div class="stat-valor"><c:out value="${totalUsuarios}"/></div>
+              <div class="stat-label">Usuarios</div>
+            </div>
           </div>
         </div>
         <div class="col-6 col-md-3">
-          <div class="card card-bodegazo p-3 text-center">
-            <i class="bi bi-person-vcard-fill fs-3 text-accent mb-1"></i>
-            <h3 class="fw-bold mb-0"><c:out value="${totalClientes}"/></h3>
-            <p class="text-muted small mb-0">Clientes</p>
+          <div class="card card-bodegazo stat-card">
+            <span class="stat-icono"><i class="bi bi-person-vcard-fill"></i></span>
+            <div>
+              <div class="stat-valor"><c:out value="${totalClientes}"/></div>
+              <div class="stat-label">Clientes</div>
+            </div>
           </div>
         </div>
         <div class="col-6 col-md-3">
-          <div class="card p-3 text-center text-white" style="background-color: ${cantidadStockBajo > 0 ? '#9a2b1f' : 'var(--bodegazo-azul)'};">
-            <i class="bi bi-exclamation-triangle-fill fs-3 mb-1"></i>
-            <h3 class="fw-bold mb-0"><c:out value="${cantidadStockBajo}"/></h3>
-            <p class="small mb-0">Productos con stock bajo</p>
+          <div class="card card-bodegazo stat-card ${cantidadStockBajo > 0 ? 'stat-alerta' : 'stat-oscura'}">
+            <span class="stat-icono"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div>
+              <div class="stat-valor"><c:out value="${cantidadStockBajo}"/></div>
+              <div class="stat-label">Productos con stock bajo</div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="row g-3 mb-4">
-        <div class="col-md-3">
-          <a href="${pageContext.request.contextPath}/usuarios" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-people-fill me-2"></i>Gestionar usuarios
-          </a>
-        </div>
-        <div class="col-md-3">
-          <a href="${pageContext.request.contextPath}/administracion/productos" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-gear-fill me-2"></i>Administrar productos
-          </a>
-        </div>
-        <div class="col-md-3">
-          <a href="${pageContext.request.contextPath}/inventario" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-box-seam-fill me-2"></i>Ver inventario
-          </a>
-        </div>
-        <div class="col-md-3">
-          <a href="#graficosAdmin" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-file-earmark-bar-graph-fill me-2"></i>Ver estadísticas
-          </a>
-        </div>
-      </div>
-
-      <h5 id="graficosAdmin" class="fw-bold mb-3 mt-5"><i class="bi bi-bar-chart-line-fill text-accent me-2"></i>Gráficos</h5>
+      <h5 id="graficosAdmin" class="titulo-seccion mt-5"><i class="bi bi-bar-chart-line-fill text-accent"></i>Gráficos</h5>
       <div class="row g-3 mb-4">
         <div class="col-lg-6">
           <div class="card card-bodegazo p-3">
@@ -103,9 +86,16 @@
       <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
       <script>
         document.addEventListener('DOMContentLoaded', function () {
-          const colorAccent = '#9a2b1f';
-          const colorAzul = '#1c1c1c';
-          const paletaCategorias = ['#9a2b1f', '#1c1c1c', '#c9773f', '#5a5a5a', '#e0a377'];
+          const colorAccent = '#b8341c';
+          const colorAzul = '#33271f';
+          const paletaCategorias = ['#b8341c', '#33271f', '#ee7a35', '#8a7d74', '#ffb547'];
+          // Tipografía y estilo de marca para todos los gráficos
+          Chart.defaults.font.family = "'Manrope', system-ui, sans-serif";
+          Chart.defaults.color = '#6e625a';
+          Chart.defaults.borderColor = '#ece3db';
+          Chart.defaults.plugins.tooltip.backgroundColor = '#231a15';
+          Chart.defaults.plugins.tooltip.padding = 10;
+          Chart.defaults.plugins.tooltip.cornerRadius = 10;
 
           // Ventas últimos 7 días (línea)
           new Chart(document.getElementById('graficoVentas'), {
@@ -116,9 +106,12 @@
                 label: 'Ventas ($)',
                 data: [<c:forEach var="v" items="${valoresVentas}" varStatus="s">${v}<c:if test="${!s.last}">,</c:if></c:forEach>],
                 borderColor: colorAccent,
-                backgroundColor: 'rgba(154,43,31,0.12)',
+                backgroundColor: 'rgba(184,52,28,0.12)',
                 tension: 0.35,
                 fill: true,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointHoverRadius: 7,
                 pointBackgroundColor: colorAccent
               }]
             },
@@ -132,7 +125,10 @@
               labels: [<c:forEach var="e" items="${etiquetasCategorias}" varStatus="s">'<c:out value="${e}"/>'<c:if test="${!s.last}">,</c:if></c:forEach>],
               datasets: [{
                 data: [<c:forEach var="v" items="${valoresCategorias}" varStatus="s">${v}<c:if test="${!s.last}">,</c:if></c:forEach>],
-                backgroundColor: paletaCategorias
+                backgroundColor: paletaCategorias,
+                borderWidth: 3,
+                borderColor: '#fff',
+                hoverOffset: 8
               }]
             },
             options: { plugins: { legend: { position: 'bottom' } } }
@@ -146,7 +142,9 @@
               datasets: [{
                 label: 'Unidades vendidas',
                 data: [<c:forEach var="v" items="${valoresTop}" varStatus="s">${v}<c:if test="${!s.last}">,</c:if></c:forEach>],
-                backgroundColor: colorAzul
+                backgroundColor: colorAzul,
+                borderRadius: 8,
+                hoverBackgroundColor: colorAccent
               }]
             },
             options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
@@ -157,7 +155,7 @@
 
     <!-- ================= JEFE DE BODEGA: alerta de inventario ================= -->
     <c:if test="${esJefeBodega}">
-      <h5 class="fw-bold mb-3"><i class="bi bi-box-seam-fill text-accent me-2"></i>Estado del inventario</h5>
+      <h5 class="titulo-seccion"><i class="bi bi-box-seam-fill text-accent"></i>Estado del inventario</h5>
       <c:choose>
         <c:when test="${cantidadStockBajo > 0}">
           <div class="alert alert-warning shadow-sm">
@@ -216,50 +214,29 @@
         </div>
       </c:if>
 
-      <%-- Apartado separado a propósito: Plan de Cortes, Inventario y
-           Administrar Productos ya no están en la barra de arriba (recargaba
-           la navegación); se consultan de vez en cuando, así que quedan aquí
-           agrupados en su propio bloque "Herramientas de Bodega". --%>
-      <div class="card card-bodegazo p-3 mb-4" style="border-style:dashed;">
-        <h6 class="fw-bold mb-3 text-muted">
-          <i class="bi bi-tools me-2"></i>Herramientas de Bodega
-          <span class="badge bg-secondary fw-normal ms-1">uso ocasional</span>
-        </h6>
-        <div class="row g-3">
-          <div class="col-md-4">
-            <a href="${pageContext.request.contextPath}/inventario" class="btn btn-outline-accent w-100 py-3">
-              <i class="bi bi-box-seam-fill me-2"></i>Gestionar inventario
-            </a>
-          </div>
-          <div class="col-md-4">
-            <a href="${pageContext.request.contextPath}/plan-cortes" class="btn btn-outline-accent w-100 py-3">
-              <i class="bi bi-scissors me-2"></i>Plan de Cortes
-            </a>
-          </div>
-          <div class="col-md-4">
-            <a href="${pageContext.request.contextPath}/administracion/productos" class="btn btn-outline-accent w-100 py-3">
-              <i class="bi bi-gear-fill me-2"></i>Administrar Productos
-            </a>
-          </div>
-        </div>
-      </div>
     </c:if>
 
     <!-- ================= EMPLEADO: mis ventas de hoy + cotizaciones pendientes ================= -->
     <c:if test="${esEmpleado}">
       <div class="row g-3 mb-4">
         <div class="col-md-6">
-          <div class="card card-bodegazo p-4 text-center">
-            <div class="text-muted small">Mis ventas de hoy</div>
-            <div class="fs-2 fw-bold text-accent"><c:out value="${ventasHoyCantidad}"/></div>
-            <div class="text-muted">$<fmt:formatNumber value="${ventasHoyTotal}" type="number" groupingUsed="true" maxFractionDigits="0"/></div>
+          <div class="card card-bodegazo stat-card">
+            <span class="stat-icono"><i class="bi bi-receipt"></i></span>
+            <div>
+              <div class="stat-label mt-0 mb-1">Mis ventas de hoy</div>
+              <div class="stat-valor"><c:out value="${ventasHoyCantidad}"/></div>
+              <div class="stat-label">$<fmt:formatNumber value="${ventasHoyTotal}" type="number" groupingUsed="true" maxFractionDigits="0"/></div>
+            </div>
           </div>
         </div>
         <div class="col-md-6">
-          <div class="card card-bodegazo p-4 text-center">
-            <div class="text-muted small">Cotizaciones pendientes por atender</div>
-            <div class="fs-2 fw-bold text-accent"><c:out value="${cotizacionesPendientes.size()}"/></div>
-            <a href="${pageContext.request.contextPath}/cotizaciones" class="small">Ver todas →</a>
+          <div class="card card-bodegazo stat-card">
+            <span class="stat-icono"><i class="bi bi-file-earmark-text-fill"></i></span>
+            <div>
+              <div class="stat-label mt-0 mb-1">Cotizaciones pendientes por atender</div>
+              <div class="stat-valor"><c:out value="${cotizacionesPendientes.size()}"/></div>
+              <a href="${pageContext.request.contextPath}/cotizaciones" class="small">Ver todas <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
       </div>
@@ -284,24 +261,6 @@
         </div>
       </c:if>
 
-      <h5 class="fw-bold mb-3"><i class="bi bi-headset text-accent me-2"></i>Accesos rápidos</h5>
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <a href="${pageContext.request.contextPath}/calculadora-tejas" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-calculator-fill me-2"></i>Calculadora de Tejas
-          </a>
-        </div>
-        <div class="col-md-4">
-          <a href="${pageContext.request.contextPath}/calculadora-mantos" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-calculator-fill me-2"></i>Calculadora de Mantos
-          </a>
-        </div>
-        <div class="col-md-4">
-          <a href="${pageContext.request.contextPath}/productos" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-grid-3x3-gap-fill me-2"></i>Catálogo
-          </a>
-        </div>
-      </div>
     </c:if>
 
     <!-- ================= CLIENTE: mis cotizaciones y compras ================= -->
@@ -310,9 +269,12 @@
         <c:when test="${not empty misCotizaciones || not empty misCompras}">
           <div class="row g-3 mb-4">
             <div class="col-md-4">
-              <div class="card card-bodegazo p-4 text-center">
-                <div class="text-muted small">Total gastado</div>
-                <div class="fs-4 fw-bold text-accent">$<fmt:formatNumber value="${totalGastado}" type="number" groupingUsed="true" maxFractionDigits="0"/></div>
+              <div class="card card-bodegazo stat-card stat-oscura">
+                <span class="stat-icono"><i class="bi bi-wallet2"></i></span>
+                <div>
+                  <div class="stat-label mt-0 mb-1">Total gastado</div>
+                  <div class="stat-valor">$<fmt:formatNumber value="${totalGastado}" type="number" groupingUsed="true" maxFractionDigits="0"/></div>
+                </div>
               </div>
             </div>
           </div>
@@ -362,18 +324,6 @@
         </c:otherwise>
       </c:choose>
 
-      <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <a href="${pageContext.request.contextPath}/productos" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-grid-3x3-gap-fill me-2"></i>Ver catálogo
-          </a>
-        </div>
-        <div class="col-md-6">
-          <a href="${pageContext.request.contextPath}/contacto" class="btn btn-outline-accent w-100 py-3">
-            <i class="bi bi-chat-dots-fill me-2"></i>Solicitar cotización
-          </a>
-        </div>
-      </div>
     </c:if>
   </div>
 </main>

@@ -40,11 +40,11 @@ USER bodegazo
 # (server.port=${PORT:8080})
 EXPOSE 8080
 
-# Perfil de producción activo por defecto; Render lo puede sobreescribir
-# TEMPORAL: perfil "render" (H2 en memoria) mientras PostgreSQL tarde
-# demasiado en arrancar dentro del limite de Render. Para volver a
-# PostgreSQL real, cambiar esto a "prod" (y configurar DB_URL, etc.).
-ENV SPRING_PROFILES_ACTIVE=render
+# Perfil de producción: PostgreSQL en la nube (Neon). Requiere las
+# variables DB_URL, DB_USERNAME y DB_PASSWORD configuradas en Render.
+# (El perfil "render" con H2 en memoria ya no se usa: borraba todos los
+# datos cada vez que Render dormía la app.)
+ENV SPRING_PROFILES_ACTIVE=prod
 ENV UPLOADS_DIR=/app/uploads
 
 # Banderas de arranque rápido para el CPU compartido/limitado del plan

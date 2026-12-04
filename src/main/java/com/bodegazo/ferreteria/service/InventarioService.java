@@ -1,6 +1,10 @@
 package com.bodegazo.ferreteria.service;
 
 import com.bodegazo.ferreteria.dto.EntradaFormDTO;
+import com.bodegazo.ferreteria.dto.FacturaFormDTO;
+import com.bodegazo.ferreteria.dto.FacturaResumenDTO;
+import com.bodegazo.ferreteria.entity.Entrada;
+import java.util.List;
 import com.bodegazo.ferreteria.dto.InventarioResumenDTO;
 import com.bodegazo.ferreteria.dto.MovimientoResumenDTO;
 import com.bodegazo.ferreteria.dto.SalidaFormDTO;
@@ -18,4 +22,11 @@ public interface InventarioService {
     void registrarSalida(SalidaFormDTO form, Long usuarioId);
 
     Page<MovimientoResumenDTO> listarMovimientos(Long productoId, Pageable pageable);
+
+    /** Registra una factura de proveedor con varias líneas: cada línea suma stock. */
+    void registrarFactura(FacturaFormDTO form, Long usuarioId);
+
+    List<FacturaResumenDTO> listarFacturas();
+
+    List<Entrada> detalleFactura(String numeroFactura);
 }

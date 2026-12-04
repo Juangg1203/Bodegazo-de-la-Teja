@@ -100,6 +100,9 @@
         <span class="badge bg-light text-dark border">${r.largo} x ${r.cantidad}</span>
       </c:forEach>
     </div>
+
+    <%-- Simulación 3D del techo con estas medidas --%>
+    <jsp:include page="/WEB-INF/jsp/fragments/plan-cortes-3d.jsp"/>
   </div>
 </main>
 

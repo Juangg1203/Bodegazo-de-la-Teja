@@ -8,8 +8,28 @@
   <div class="container py-5">
     <div class="text-center mb-4">
       <h1 class="fw-bold"><i class="bi bi-scissors text-accent me-2"></i>Plan de Cortes</h1>
-      <p class="text-muted">Para pedidos a la medida — ingresa las piezas que necesitas y calcula cuántas láminas comprar y qué corte va en cada una.</p>
+      <p class="text-muted">Empieza por las medidas de la casa: te calculamos las tejas de cada lado, la estructura y cómo cortar las láminas, y lo ves en 3D.</p>
     </div>
+
+    <ul class="nav nav-pills justify-content-center gap-2 mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link ${empty error ? 'active' : ''}" data-bs-toggle="pill" data-bs-target="#modoCasa" type="button" role="tab">
+          <i class="bi bi-house-door me-1"></i> Por medidas de la casa
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link ${empty error ? '' : 'active'}" data-bs-toggle="pill" data-bs-target="#modoPiezas" type="button" role="tab">
+          <i class="bi bi-list-ol me-1"></i> Ya tengo las piezas
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+    <div class="tab-pane fade ${empty error ? 'show active' : ''}" id="modoCasa" role="tabpanel">
+      <jsp:include page="/WEB-INF/jsp/fragments/plan-cortes-3d.jsp"/>
+    </div>
+
+    <div class="tab-pane fade ${empty error ? '' : 'show active'}" id="modoPiezas" role="tabpanel">
 
     <c:if test="${not empty error}">
       <div class="alert alert-danger" style="max-width: 700px; margin: 0 auto 1rem;"><c:out value="${error}"/></div>
@@ -51,6 +71,8 @@
         </button>
       </form>
     </div>
+    </div><%-- /modoPiezas --%>
+    </div><%-- /tab-content --%>
   </div>
 </main>
 

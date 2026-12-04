@@ -11,8 +11,11 @@
         <h1 class="fw-bold mb-1"><i class="bi bi-box-seam-fill text-accent me-2"></i>Inventario</h1>
         <p class="text-muted mb-0">Consulta el stock y registra entradas o salidas.</p>
       </div>
-      <div class="d-flex gap-2">
-        <a href="${pageContext.request.contextPath}/inventario/entradas/nueva" class="btn btn-accent">
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="${pageContext.request.contextPath}/inventario/facturas" class="btn btn-accent">
+          <i class="bi bi-receipt-cutoff me-1"></i> Facturas de ingreso
+        </a>
+        <a href="${pageContext.request.contextPath}/inventario/entradas/nueva" class="btn btn-outline-accent">
           <i class="bi bi-box-arrow-in-down me-1"></i> Entrada
         </a>
         <a href="${pageContext.request.contextPath}/inventario/salidas/nueva" class="btn btn-outline-accent">

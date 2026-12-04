@@ -14,6 +14,10 @@
       </a>
     </div>
 
+    <c:if test="${not empty mensaje}">
+      <div class="alert alert-success"><i class="bi bi-check-circle-fill me-2"></i><c:out value="${mensaje}"/></div>
+    </c:if>
+
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="card card-bodegazo p-0 overflow-hidden">
@@ -60,7 +64,7 @@
             <span class="text-muted">Vendedor</span><span><c:out value="${venta.usuarioNombre}"/></span>
           </div>
           <div class="d-flex justify-content-between small mb-1">
-            <span class="text-muted">Fecha</span><span><fmt:formatDate value="${venta.fecha}" pattern="dd/MM/yyyy HH:mm"/></span>
+            <span class="text-muted">Fecha</span><span><c:out value="${venta.fechaFormateada}"/></span>
           </div>
           <div class="d-flex justify-content-between small mb-3">
             <span class="text-muted">Método de pago</span><span><c:out value="${venta.metodoPago}"/></span>

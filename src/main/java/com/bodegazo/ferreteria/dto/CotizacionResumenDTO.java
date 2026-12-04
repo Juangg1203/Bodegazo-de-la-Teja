@@ -19,6 +19,11 @@ public class CotizacionResumenDTO {
     public void setClienteNombre(String clienteNombre) { this.clienteNombre = clienteNombre; }
 
     public OffsetDateTime getFechaEmision() { return fechaEmision; }
+    /** Fecha como texto (fmt:formatDate no acepta OffsetDateTime). */
+    public String getFechaEmisionFormateada() {
+        return fechaEmision != null ? fechaEmision.atZoneSameInstant(java.time.ZoneId.of("America/Bogota"))
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "";
+    }
     public void setFechaEmision(OffsetDateTime fechaEmision) { this.fechaEmision = fechaEmision; }
 
     public LocalDate getFechaValidez() { return fechaValidez; }

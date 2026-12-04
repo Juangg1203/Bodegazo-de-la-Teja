@@ -33,6 +33,8 @@ import java.math.RoundingMode;
 @Service
 public class VentaRapidaServiceImpl implements VentaRapidaService {
 
+    private static final java.time.ZoneId ZONA = java.time.ZoneId.of("America/Bogota");
+
     private final ClienteRepository clienteRepository;
     private final UsuarioRepository usuarioRepository;
     private final ProductoRepository productoRepository;
@@ -40,11 +42,13 @@ public class VentaRapidaServiceImpl implements VentaRapidaService {
     private final MovimientoInventarioRepository movimientoInventarioRepository;
     private final VentaRepository ventaRepository;
     private final ConfiguracionRepository configuracionRepository;
+    private final com.bodegazo.ferreteria.repository.CategoriaRepository categoriaRepository;
 
     public VentaRapidaServiceImpl(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository,
                                    ProductoRepository productoRepository, InventarioRepository inventarioRepository,
                                    MovimientoInventarioRepository movimientoInventarioRepository,
-                                   VentaRepository ventaRepository, ConfiguracionRepository configuracionRepository) {
+                                   VentaRepository ventaRepository, ConfiguracionRepository configuracionRepository,
+                                   com.bodegazo.ferreteria.repository.CategoriaRepository categoriaRepository) {
         this.clienteRepository = clienteRepository;
         this.usuarioRepository = usuarioRepository;
         this.productoRepository = productoRepository;
@@ -52,6 +56,7 @@ public class VentaRapidaServiceImpl implements VentaRapidaService {
         this.movimientoInventarioRepository = movimientoInventarioRepository;
         this.ventaRepository = ventaRepository;
         this.configuracionRepository = configuracionRepository;
+        this.categoriaRepository = categoriaRepository;
     }
 
     @Override
@@ -72,6 +77,13 @@ public class VentaRapidaServiceImpl implements VentaRapidaService {
         venta.setEstado(Venta.COMPLETADA);
         venta.setMetodoPago((form.getMetodoPago() != null && !form.getMetodoPago().isBlank())
                 ? form.getMetodoPago() : Venta.PAGO_EFECTIVO);
+
+        // Si la venta es de otro día (ej. pasada desde el cuaderno), se guarda con esa fecha.
+        java.time.OffsetDateTime fechaVenta = java.time.OffsetDateTime.now();
+        if (form.getFecha() != null && !form.getFecha().equals(java.time.LocalDate.now(ZONA))) {
+            fechaVenta = form.getFecha().atTime(12, 0).atZone(ZONA).toOffsetDateTime();
+        }
+        venta.setFecha(fechaVenta);
 
         BigDecimal subtotal = BigDecimal.ZERO;
 
@@ -109,7 +121,8 @@ public class VentaRapidaServiceImpl implements VentaRapidaService {
                 movimiento.setCantidad(item.getCantidad());
                 movimiento.setStockAnterior(stockAnterior);
                 movimiento.setStockNuevo(stockNuevo);
-                movimiento.setReferenciaTipo("VENTA_RAPIDA");
+                movimiento.setReferenciaTipo(form.getFecha() != null ? "VENTA_CUADERNO" : "VENTA_RAPIDA");
+                movimiento.setFecha(fechaVenta);
                 movimiento.setUsuario(usuario);
                 movimientoInventarioRepository.save(movimiento);
             }
@@ -127,6 +140,37 @@ public class VentaRapidaServiceImpl implements VentaRapidaService {
 
         return ventaRepository.save(venta).getId();
     }
+
+    @Override
+    @Transactional
+    public java.util.List<Long> registrarVarias(java.util.List<VentaRapidaFormDTO> formularios, Long usuarioId) {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        for (VentaRapidaFormDTO f : formularios) {
+            ids.add(registrar(f, usuarioId));
+        }
+        return ids;
+    }
+
+    @Override
+    @Transactional
+    public Long idProductoOtros() {
+        return productoRepository.findByCodigo(CODIGO_OTROS).map(Producto::getId).orElseGet(() -> {
+            Producto p = new Producto();
+            p.setCodigo(CODIGO_OTROS);
+            p.setNombre("Otro producto (fuera del catálogo)");
+            p.setDescripcion("Ventas anotadas en el cuaderno de productos que no están en el catálogo. No mueve inventario.");
+            p.setTipoProducto("ACCESORIO");
+            p.setCategoria(categoriaRepository.findBySlug("accesorios")
+                    .orElseGet(() -> categoriaRepository.findAll().get(0)));
+            p.setPrecioVenta(BigDecimal.ZERO);
+            p.setCosto(BigDecimal.ZERO);
+            p.setUnidadMedida("unidad");
+            p.setActivo(false); // no aparece en el catálogo público
+            return productoRepository.save(p).getId();
+        });
+    }
+
+    private static final String CODIGO_OTROS = "OTROS";
 
     private Cliente obtenerOCrearCliente(VentaRapidaFormDTO form) {
         if (form.getClienteId() != null) {

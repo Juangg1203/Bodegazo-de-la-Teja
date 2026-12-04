@@ -26,6 +26,11 @@ public class VentaDetalleDTO {
     public void setUsuarioNombre(String usuarioNombre) { this.usuarioNombre = usuarioNombre; }
 
     public OffsetDateTime getFecha() { return fecha; }
+    /** Fecha como texto (fmt:formatDate no acepta OffsetDateTime). */
+    public String getFechaFormateada() {
+        return fecha != null ? fecha.atZoneSameInstant(java.time.ZoneId.of("America/Bogota"))
+                .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) : "";
+    }
     public void setFecha(OffsetDateTime fecha) { this.fecha = fecha; }
 
     public BigDecimal getSubtotal() { return subtotal; }

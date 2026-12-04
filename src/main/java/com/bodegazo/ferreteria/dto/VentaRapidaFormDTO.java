@@ -10,6 +10,8 @@ public class VentaRapidaFormDTO {
     private String clienteNuevoTelefono;
     private String metodoPago;
     private List<ItemVentaRapidaDTO> items;
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+    private java.time.LocalDate fecha;   // opcional: día de la venta (ventas pasadas desde el cuaderno)
 
     public Long getClienteId() { return clienteId; }
     public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
@@ -31,4 +33,7 @@ public class VentaRapidaFormDTO {
 
     public List<ItemVentaRapidaDTO> getItems() { return items; }
     public void setItems(List<ItemVentaRapidaDTO> items) { this.items = items; }
+
+    public java.time.LocalDate getFecha() { return fecha; }
+    public void setFecha(java.time.LocalDate fecha) { this.fecha = fecha; }
 }

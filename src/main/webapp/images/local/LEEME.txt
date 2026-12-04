@@ -1,0 +1,21 @@
+FOTO DEL LOCAL PARA LA PÁGINA DE INICIO
+=======================================
+
+Guarda aquí la fotografía real del establecimiento con este nombre exacto:
+
+    fachada.jpg
+
+Ruta completa dentro del proyecto:
+    src/main/webapp/images/local/fachada.jpg
+
+Recomendaciones:
+- Foto horizontal (apaisada), idealmente de 1920 x 1080 px.
+- Peso menor a 400 KB (puedes comprimirla en https://squoosh.app).
+- Una foto con buena luz y la fachada o el interior de la bodega.
+
+La página de inicio la muestra automáticamente de fondo, con baja opacidad
+y degradados encima, para que el texto se lea siempre bien. Mientras el
+archivo no exista, el inicio se ve con el degradado de marca sin huecos.
+
+Si prefieres otro nombre o formato (por ejemplo .webp), cámbialo en
+src/main/webapp/WEB-INF/jsp/pages/inicio.jsp (busca "fachada.jpg").

@@ -10,21 +10,28 @@
 <main>
   <div class="container py-5">
 
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/inicio">Inicio</a></li>
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/inicio"><i class="bi bi-house-door-fill me-1"></i>Inicio</a></li>
         <li class="breadcrumb-item"><a href="${pageContext.request.contextPath}/productos">Productos</a></li>
         <li class="breadcrumb-item active" aria-current="page"><c:out value="${producto.nombre}"/></li>
       </ol>
     </nav>
 
-    <div class="row g-5">
-      <div class="col-md-6">
+    <c:if test="${not empty mensaje}">
+      <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+        <span><i class="bi bi-check-circle-fill me-2"></i><c:out value="${mensaje}"/></span>
+        <a href="${pageContext.request.contextPath}/cotizaciones/carrito" class="btn btn-sm btn-accent"><i class="bi bi-cart-fill me-1"></i>Ver carrito</a>
+      </div>
+    </c:if>
+
+    <div class="row g-4 g-lg-5">
+      <div class="col-lg-6">
         <c:choose>
           <c:when test="${fn:length(producto.galeria) >= 2}">
-            <div id="visor360" class="rounded card-bodegazo position-relative" style="cursor: grab; overflow:hidden;">
-              <img id="imagen360" src="${producto.galeria[0]}" class="img-fluid w-100" alt="${producto.nombre} — vista 360°" draggable="false">
-              <span class="badge bg-dark bg-opacity-75 position-absolute top-0 end-0 m-2">
+            <div id="visor360" class="galeria-principal" style="cursor: grab;">
+              <img id="imagen360" src="${producto.galeria[0]}" class="img-fluid w-100" alt="${fn:escapeXml(producto.nombre)} — vista 360°" draggable="false">
+              <span class="galeria-badge">
                 <i class="bi bi-arrow-repeat me-1"></i> Arrastra para girar
               </span>
             </div>
@@ -75,17 +82,19 @@
             </script>
           </c:when>
           <c:when test="${not empty producto.imagenPrincipal}">
-            <img src="${producto.imagenPrincipal}" class="img-fluid rounded card-bodegazo" alt="${producto.nombre}">
+            <div class="galeria-principal zoom">
+              <img src="${producto.imagenPrincipal}" class="img-fluid" alt="${fn:escapeXml(producto.nombre)}">
+            </div>
           </c:when>
           <c:otherwise>
-            <div class="d-flex align-items-center justify-content-center bg-light rounded card-bodegazo" style="height:360px;">
-              <i class="bi bi-image fs-1 text-muted"></i>
+            <div class="galeria-principal">
+              <div class="sin-imagen"><i class="bi bi-image"></i><span>Imagen no disponible</span></div>
             </div>
           </c:otherwise>
         </c:choose>
 
         <c:if test="${fn:length(producto.galeria) < 2 && not empty producto.galeria}">
-          <div class="row g-2 mt-2">
+          <div class="row g-2 mt-2 galeria-miniaturas">
             <c:forEach var="img" items="${producto.galeria}">
               <div class="col-3">
                 <img src="${img}" class="img-fluid rounded" alt="Galería">
@@ -95,36 +104,43 @@
         </c:if>
       </div>
 
-      <div class="col-md-6">
-        <c:if test="${not empty producto.marcaNombre}">
-          <span class="badge bg-secondary mb-2"><c:out value="${producto.marcaNombre}"/></span>
-        </c:if>
+      <div class="col-lg-6">
+       <div class="detalle-info">
+        <div class="d-flex flex-wrap gap-2">
+          <c:if test="${not empty producto.categoriaNombre}">
+            <span class="chip chip-teja"><i class="bi bi-tag-fill"></i><c:out value="${producto.categoriaNombre}"/></span>
+          </c:if>
+          <c:if test="${not empty producto.marcaNombre}">
+            <span class="chip"><i class="bi bi-award-fill text-accent"></i><c:out value="${producto.marcaNombre}"/></span>
+          </c:if>
+        </div>
         <h1 class="fw-bold"><c:out value="${producto.nombre}"/></h1>
-        <p class="text-muted">Código: <c:out value="${producto.codigo}"/> &middot; Categoría: <c:out value="${producto.categoriaNombre}"/></p>
+        <p class="text-muted small mb-4"><i class="bi bi-upc-scan me-1"></i>Código: <c:out value="${producto.codigo}"/> &middot; Categoría: <c:out value="${producto.categoriaNombre}"/></p>
 
-        <h2 class="text-accent fw-bold my-3">
-          <fmt:formatNumber value="${producto.precioVenta}" type="currency" currencySymbol="$"/>
-          <small class="fs-6 text-muted">/ <c:out value="${producto.unidadMedida}"/></small>
-        </h2>
+        <div class="precio-bloque">
+          <h2 class="precio">
+            <fmt:formatNumber value="${producto.precioVenta}" type="currency" currencySymbol="$"/>
+            <small>/ <c:out value="${producto.unidadMedida}"/></small>
+          </h2>
+          <c:choose>
+            <c:when test="${producto.disponible}">
+              <span class="estado-stock ok"><span class="latido"></span>Disponible</span>
+            </c:when>
+            <c:otherwise>
+              <span class="estado-stock agotado"><i class="bi bi-x-circle-fill"></i>Agotado</span>
+            </c:otherwise>
+          </c:choose>
+        </div>
 
-        <c:choose>
-          <c:when test="${producto.disponible}">
-            <span class="badge bg-success mb-3"><i class="bi bi-check-circle-fill me-1"></i>Disponible</span>
-          </c:when>
-          <c:otherwise>
-            <span class="badge bg-danger mb-3"><i class="bi bi-x-circle-fill me-1"></i>Agotado</span>
-          </c:otherwise>
-        </c:choose>
-
-        <p class="text-muted"><c:out value="${producto.descripcion}"/></p>
+        <p class="detalle-descripcion"><c:out value="${producto.descripcion}"/></p>
 
         <c:if test="${not empty producto.largoM}">
-          <ul class="list-unstyled small text-muted">
-            <li><i class="bi bi-arrows-expand me-2"></i>Largo: <c:out value="${producto.largoM}"/> m &middot; Ancho: <c:out value="${producto.anchoM}"/> m</li>
+          <ul class="ficha-specs">
+            <li><i class="bi bi-arrows-expand"></i>Largo: <strong><c:out value="${producto.largoM}"/> m</strong> &middot; Ancho: <strong><c:out value="${producto.anchoM}"/> m</strong></li>
           </ul>
         </c:if>
 
-        <div class="d-flex gap-2 mt-4">
+        <div class="acciones-compra">
           <sec:authorize access="hasRole('EMPLEADO')">
             <c:if test="${producto.tipoProducto == 'TEJA_UPVC'}">
               <a href="${pageContext.request.contextPath}/calculadora-tejas" class="btn btn-accent">
@@ -141,7 +157,7 @@
             <form action="${pageContext.request.contextPath}/cotizaciones/carrito/agregar" method="post" class="d-flex gap-2">
               <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
               <input type="hidden" name="productoId" value="${producto.id}">
-              <input type="number" name="cantidad" value="1" min="1" step="1" class="form-control" style="width:90px;">
+              <input type="number" name="cantidad" value="1" min="1" step="1" class="form-control cantidad-input" aria-label="Cantidad">
               <button type="submit" class="btn btn-outline-accent">
                 <i class="bi bi-cart-plus-fill me-1"></i> Agregar a cotización
               </button>
@@ -155,10 +171,11 @@
         </div>
 
         <c:if test="${not empty producto.fichaTecnicaPdf}">
-          <a href="${producto.fichaTecnicaPdf}" class="d-inline-block mt-3 small" target="_blank">
-            <i class="bi bi-file-earmark-pdf-fill text-accent me-1"></i> Descargar ficha técnica (PDF)
+          <a href="${producto.fichaTecnicaPdf}" class="enlace-ficha" target="_blank" rel="noopener">
+            <i class="bi bi-file-earmark-pdf-fill"></i> Descargar ficha técnica (PDF)
           </a>
         </c:if>
+       </div>
       </div>
     </div>
   </div>
