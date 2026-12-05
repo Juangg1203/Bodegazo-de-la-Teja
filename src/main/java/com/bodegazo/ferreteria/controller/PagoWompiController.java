@@ -37,8 +37,11 @@ public class PagoWompiController {
     private final CotizacionService cotizacionService;
     private final WompiProperties wompi;
 
+    private final com.bodegazo.ferreteria.repository.PedidoRepository pedidoRepository;
+
     public PagoWompiController(PagoWompiService pagoWompiService, CotizacionService cotizacionService,
-                               WompiProperties wompi) {
+                               WompiProperties wompi, com.bodegazo.ferreteria.repository.PedidoRepository pedidoRepository) {
+        this.pedidoRepository = pedidoRepository;
         this.pagoWompiService = pagoWompiService;
         this.cotizacionService = cotizacionService;
         this.wompi = wompi;
@@ -49,6 +52,11 @@ public class PagoWompiController {
                         HttpServletRequest request, Model model, RedirectAttributes redirectAttributes) {
         if (!cotizacionService.esDelUsuario(id, usuario.getId())) {
             throw new AccessDeniedException("Solo el cliente de la cotización puede pagarla.");
+        }
+        // Si la cotización es de un pedido con domicilio, se paga desde el pedido (incluye el domicilio).
+        var pedido = pedidoRepository.findByCotizacionId(id);
+        if (pedido.isPresent()) {
+            return "redirect:/pedidos/" + pedido.get().getId();
         }
         if (!wompi.isConfigurado()) {
             redirectAttributes.addFlashAttribute("error", "El pago en línea no está disponible en este momento.");

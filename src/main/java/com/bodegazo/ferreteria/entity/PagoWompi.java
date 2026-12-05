@@ -23,6 +23,10 @@ public class PagoWompi {
     @Column(name = "cotizacion_id", nullable = false)
     private Long cotizacionId;
 
+    /** Pedido de la tienda en línea al que pertenece este pago (vacío en pagos de cotizaciones sueltas). */
+    @Column(name = "pedido_id")
+    private Long pedidoId;
+
     @Column(nullable = false, unique = true, length = 60)
     private String referencia;
 
@@ -64,6 +68,9 @@ public class PagoWompi {
 
     public Long getCotizacionId() { return cotizacionId; }
     public void setCotizacionId(Long cotizacionId) { this.cotizacionId = cotizacionId; }
+
+    public Long getPedidoId() { return pedidoId; }
+    public void setPedidoId(Long pedidoId) { this.pedidoId = pedidoId; }
 
     public String getReferencia() { return referencia; }
     public void setReferencia(String referencia) { this.referencia = referencia; }

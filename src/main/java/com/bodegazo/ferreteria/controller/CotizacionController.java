@@ -50,6 +50,8 @@ public class CotizacionController {
     private final PdfGeneratorUtil pdfGeneratorUtil;
     private final WompiProperties wompiProperties;
     private final WhatsappCotizacion whatsappCotizacion;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bodegazo.ferreteria.repository.PedidoRepository pedidoRepository;
 
     public CotizacionController(CotizacionService cotizacionService, ClienteRepository clienteRepository,
                                  PdfGeneratorUtil pdfGeneratorUtil, WompiProperties wompiProperties,
@@ -117,6 +119,11 @@ public class CotizacionController {
         }
         model.addAttribute("totalEnLinea", totalEnLinea);
         model.addAttribute("whatsappUrl", whatsappCotizacion.enlace(detalle));
+        pedidoRepository.findByCotizacionId(id).ifPresent(p -> {
+            model.addAttribute("pedidoAsociadoId", p.getId());
+            model.addAttribute("pedidoAsociadoNumero", p.getNumero());
+            model.addAttribute("puedePagarEnLinea", false);
+        });
         return "pages/cotizacion-detalle";
     }
 
@@ -185,6 +192,9 @@ public class CotizacionController {
     public String aceptar(@PathVariable Long id, @RequestParam String metodoPago,
                            @AuthenticationPrincipal CustomUserPrincipal usuario,
                            RedirectAttributes redirectAttributes) {
+        if (deUnPedido(id, redirectAttributes)) {
+            return "redirect:/cotizaciones/" + id;
+        }
         try {
             Long ventaId = cotizacionService.aceptar(id, usuario.getId(), metodoPago);
             redirectAttributes.addFlashAttribute("mensaje",
@@ -198,8 +208,22 @@ public class CotizacionController {
     @PostMapping("/cotizaciones/{id}/rechazar")
     @PreAuthorize("hasAnyRole('EMPLEADO','JEFE_BODEGA','ADMINISTRADOR')")
     public String rechazar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        if (deUnPedido(id, redirectAttributes)) {
+            return "redirect:/cotizaciones/" + id;
+        }
         cotizacionService.rechazar(id);
         redirectAttributes.addFlashAttribute("mensaje", "Cotización rechazada.");
         return "redirect:/cotizaciones/" + id;
+    }
+
+    /** Las cotizaciones de un pedido en línea se manejan desde "Gestión de pedidos" (pago, domicilio, estados). */
+    private boolean deUnPedido(Long cotizacionId, RedirectAttributes ra) {
+        var pedido = pedidoRepository.findByCotizacionId(cotizacionId);
+        if (pedido.isPresent()) {
+            ra.addFlashAttribute("error", "Esta cotización es del pedido " + pedido.get().getNumero()
+                    + ". Gestiónalo desde Gestión de pedidos.");
+            return true;
+        }
+        return false;
     }
 }

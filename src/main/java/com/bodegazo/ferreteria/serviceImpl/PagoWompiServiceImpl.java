@@ -15,6 +15,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.bodegazo.ferreteria.pedidos.PedidoService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -48,12 +50,16 @@ public class PagoWompiServiceImpl implements PagoWompiService {
     private final CotizacionService cotizacionService;
     private final WompiProperties wompi;
     private final TransactionTemplate transactionTemplate;
+    /** Se pide perezosamente porque PedidoService también usa este servicio. */
+    private final ObjectProvider<PedidoService> pedidoService;
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     public PagoWompiServiceImpl(PagoWompiRepository pagoRepository, CotizacionRepository cotizacionRepository,
                                 CotizacionService cotizacionService, WompiProperties wompi,
-                                TransactionTemplate transactionTemplate, InventarioRepository inventarioRepository) {
+                                TransactionTemplate transactionTemplate, InventarioRepository inventarioRepository,
+                                ObjectProvider<PedidoService> pedidoService) {
+        this.pedidoService = pedidoService;
         this.inventarioRepository = inventarioRepository;
         this.pagoRepository = pagoRepository;
         this.cotizacionRepository = cotizacionRepository;
@@ -89,6 +95,21 @@ public class PagoWompiServiceImpl implements PagoWompiService {
                 DetalleCotizacion::getPrecioUnitario, DetalleCotizacion::getCantidad);
         pago.setMontoCentavos(aCentavos(totalEnLinea));
         pago.setComisionCentavos(aCentavos(totalEnLinea.subtract(cotizacion.getTotal())));
+        return pagoRepository.save(pago);
+    }
+
+    @Override
+    @Transactional
+    public PagoWompi iniciarPagoPedido(Long cotizacionId, Long pedidoId, BigDecimal totalEnLinea, BigDecimal totalBase) {
+        if (pagoRepository.existsByPedidoIdAndEstado(pedidoId, PagoWompi.APROBADO)) {
+            throw new IllegalStateException("Este pedido ya tiene un pago aprobado.");
+        }
+        PagoWompi pago = new PagoWompi();
+        pago.setCotizacionId(cotizacionId);
+        pago.setPedidoId(pedidoId);
+        pago.setReferencia("BDT-P" + pedidoId + "-" + System.currentTimeMillis());
+        pago.setMontoCentavos(aCentavos(totalEnLinea));
+        pago.setComisionCentavos(aCentavos(totalEnLinea.subtract(totalBase).max(BigDecimal.ZERO)));
         return pagoRepository.save(pago);
     }
 
@@ -186,6 +207,7 @@ public class PagoWompiServiceImpl implements PagoWompiService {
             if (PagoWompi.APROBADO.equals(pago.getEstado())) {
                 return Optional.of(pago); // ya procesado antes (Wompi reintenta y el cliente regresa)
             }
+            String estadoAnterior = pago.getEstado();
 
             pago.setEstado(estado.isBlank() ? pago.getEstado() : estado);
             pago.setTransaccionId(transaccionId);
@@ -197,6 +219,16 @@ public class PagoWompiServiceImpl implements PagoWompiService {
                     pago.setObservacion("Valor pagado (" + monto + " " + moneda + ") distinto al esperado ("
                             + pago.getMontoCentavos() + " COP). Revisar a mano.");
                     log.error("Wompi: pago {} aprobado con valor distinto al esperado", referencia);
+                    if (pago.getPedidoId() != null) {
+                        pedidoService.getObject().avisarPagoConDiferencia(pago.getPedidoId(), pago);
+                    }
+                } else if (pago.getPedidoId() != null) {
+                    // Pedido de la tienda en línea: el pedido maneja venta, estados y avisos.
+                    Long ventaId = pedidoService.getObject().pagoEnLineaAprobado(pago.getPedidoId(), pago);
+                    if (ventaId != null) {
+                        pago.setVentaId(ventaId);
+                        log.info("Wompi: pedido {} pagado, venta {} creada", pago.getPedidoId(), ventaId);
+                    }
                 } else {
                     Long ventaId = cotizacionService.aceptarPorPagoEnLinea(pago.getCotizacionId(), Venta.PAGO_WOMPI);
                     if (ventaId != null) {
@@ -207,6 +239,9 @@ public class PagoWompiServiceImpl implements PagoWompiService {
                         log.error("Wompi: pago {} aprobado para una cotización que ya no estaba pendiente", referencia);
                     }
                 }
+            } else if (pago.getPedidoId() != null && !estado.equals(estadoAnterior)
+                    && ("DECLINED".equals(estado) || "VOIDED".equals(estado) || "ERROR".equals(estado))) {
+                pedidoService.getObject().pagoEnLineaNoAprobado(pago.getPedidoId(), estado);
             }
             return Optional.of(pagoRepository.save(pago));
         });

@@ -13,6 +13,10 @@ public interface PagoWompiRepository extends JpaRepository<PagoWompi, Long> {
 
     Optional<PagoWompi> findByReferencia(String referencia);
 
+    boolean existsByPedidoIdAndEstado(Long pedidoId, String estado);
+
+    java.util.List<PagoWompi> findByPedidoIdOrderByFechaCreacionDesc(Long pedidoId);
+
     /**
      * Bloquea la fila mientras se procesa el resultado, para que el aviso
      * de Wompi y el regreso del cliente no generen dos ventas a la vez.

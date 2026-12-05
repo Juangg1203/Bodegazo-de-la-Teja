@@ -74,7 +74,7 @@
 <%-- Carrito flotante: aparece abajo a la derecha solo cuando hay productos
      en la cotización (en lugar de estar fijo en la barra de arriba). --%>
 <sec:authorize access="isAuthenticated() and !hasRole('ADMINISTRADOR')">
-  <c:if test="${not empty sessionScope.carritoCotizacion and pageContext.request.requestURI.indexOf('/carrito') lt 0}">
+  <c:if test="${not empty sessionScope.carritoCotizacion and pageContext.request.requestURI.indexOf('/carrito') lt 0 and pageContext.request.requestURI.indexOf('/pedido') lt 0}">
     <a href="${pageContext.request.contextPath}/cotizaciones/carrito" class="carrito-flotante" aria-label="Ver carrito de cotización">
       <i class="bi bi-cart-fill"></i>
       <c:set var="totalFlotante" value="${0}"/>

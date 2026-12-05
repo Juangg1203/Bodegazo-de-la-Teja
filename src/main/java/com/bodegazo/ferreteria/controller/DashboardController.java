@@ -51,6 +51,8 @@ public class DashboardController {
     private final DetalleVentaRepository detalleVentaRepository;
     private final CotizacionRepository cotizacionRepository;
     private final MovimientoInventarioRepository movimientoInventarioRepository;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bodegazo.ferreteria.pedidos.PedidoService pedidoService;
 
     public DashboardController(ProductoRepository productoRepository,
                                 UsuarioRepository usuarioRepository,
@@ -95,6 +97,7 @@ public class DashboardController {
         // (Administrador y Jefe de Bodega), para no consultar la base de
         // datos de más en cada visita al dashboard.
         if (esAdmin || esJefeBodega) {
+            model.addAttribute("pedidosContadores", pedidoService.contadores());
             List<Inventario> stockBajo = inventarioRepository.findConStockBajo();
             model.addAttribute("stockBajo", stockBajo);
             model.addAttribute("cantidadStockBajo", stockBajo.size());

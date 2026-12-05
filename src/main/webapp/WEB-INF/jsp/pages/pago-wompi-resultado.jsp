@@ -11,7 +11,7 @@
         <c:when test="${pago.estado == 'APPROVED' && not empty pago.ventaId}">
           <i class="bi bi-check-circle-fill text-success display-4 mb-3"></i>
           <h1 class="h4 fw-bold">¡Pago recibido!</h1>
-          <p class="text-muted">Gracias. Tu cotización #<c:out value="${pago.cotizacionId}"/> quedó pagada y ya estamos alistando tu pedido.</p>
+          <p class="text-muted">Gracias. <c:choose><c:when test="${not empty pago.pedidoId}">Wompi confirmó el pago de tu pedido y ya lo vamos a preparar.</c:when><c:otherwise>Tu cotización #<c:out value="${pago.cotizacionId}"/> quedó pagada y ya estamos alistando tu pedido.</c:otherwise></c:choose></p>
         </c:when>
         <c:when test="${pago.estado == 'APPROVED'}">
           <i class="bi bi-check-circle-fill text-success display-4 mb-3"></i>
@@ -21,16 +21,19 @@
         <c:when test="${pago.estado == 'DECLINED' || pago.estado == 'VOIDED' || pago.estado == 'ERROR'}">
           <i class="bi bi-x-circle-fill text-danger display-4 mb-3"></i>
           <h1 class="h4 fw-bold">El pago no se pudo completar</h1>
-          <p class="text-muted">No se hizo ningún cobro. Puedes intentarlo de nuevo desde tu cotización.</p>
+          <p class="text-muted">No se hizo ningún cobro. Puedes intentarlo de nuevo desde <c:out value="${not empty pago.pedidoId ? 'Mis pedidos' : 'tu cotización'}"/> o pagar en la bodega.</p>
         </c:when>
         <c:otherwise>
           <i class="bi bi-hourglass-split text-accent display-4 mb-3"></i>
           <h1 class="h4 fw-bold">Estamos esperando la confirmación</h1>
-          <p class="text-muted">Algunos pagos (como PSE) tardan unos minutos. Cuando Wompi lo confirme, tu cotización aparecerá como aceptada.</p>
+          <p class="text-muted">Algunos pagos (como PSE) tardan unos minutos. Cuando Wompi lo confirme, lo verás reflejado automáticamente.</p>
         </c:otherwise>
       </c:choose>
 
       <c:choose>
+        <c:when test="${not empty pago.pedidoId}">
+          <a href="${pageContext.request.contextPath}/pedidos/${pago.pedidoId}" class="btn btn-accent mt-3">Ver mi pedido</a>
+        </c:when>
         <c:when test="${not empty pago}">
           <a href="${pageContext.request.contextPath}/cotizaciones/${pago.cotizacionId}" class="btn btn-accent mt-3">Ver mi cotización</a>
         </c:when>

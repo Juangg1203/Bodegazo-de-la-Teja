@@ -57,6 +57,13 @@
              como botones dentro del Dashboard). El Carrito ya no va en esta
              barra: se abre desde el botón flotante (footer.jsp), el detalle
              de producto y Cotizaciones. --%>
+        <sec:authorize access="hasRole('CLIENTE') and !hasAnyRole('EMPLEADO','JEFE_BODEGA','ADMINISTRADOR')">
+          <li class="nav-item">
+            <a class="nav-link" href="${pageContext.request.contextPath}/pedidos">
+              <i class="bi bi-bag-check-fill me-1"></i>Mis pedidos
+            </a>
+          </li>
+        </sec:authorize>
         <sec:authorize access="isAuthenticated() and !hasRole('ADMINISTRADOR')">
           <li class="nav-item">
             <a class="nav-link" href="${pageContext.request.contextPath}/cotizaciones">
@@ -84,6 +91,10 @@
               <li><a class="dropdown-item" href="${pageContext.request.contextPath}/inventario/facturas"><i class="bi bi-receipt-cutoff"></i>Facturas de ingreso</a></li>
               <li><a class="dropdown-item" href="${pageContext.request.contextPath}/plan-cortes"><i class="bi bi-scissors"></i>Plan de Cortes</a></li>
               <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/productos"><i class="bi bi-gear-fill"></i>Administrar productos</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/pedidos"><i class="bi bi-box2-heart-fill"></i>Gestión de pedidos</a></li>
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/rutas"><i class="bi bi-signpost-split-fill"></i>Rutas de entrega</a></li>
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/domicilios"><i class="bi bi-sliders"></i>Configurar domicilios</a></li>
             </ul>
           </li>
         </sec:authorize>
@@ -94,6 +105,14 @@
           </li>
           <li class="nav-item">
             <a class="nav-link" href="${pageContext.request.contextPath}/administracion/productos"><i class="bi bi-gear-fill me-1"></i>Productos</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="pedidosMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-box2-heart-fill me-1"></i>Pedidos<i class="bi bi-chevron-down"></i></a>
+            <ul class="dropdown-menu" aria-labelledby="pedidosMenu">
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/pedidos"><i class="bi bi-box2-heart-fill"></i>Gestión de pedidos</a></li>
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/rutas"><i class="bi bi-signpost-split-fill"></i>Rutas de entrega</a></li>
+              <li><a class="dropdown-item" href="${pageContext.request.contextPath}/administracion/domicilios"><i class="bi bi-sliders"></i>Configurar domicilios</a></li>
+            </ul>
           </li>
           <sec:authorize access="!hasRole('JEFE_BODEGA')">
             <li class="nav-item">
@@ -116,6 +135,14 @@
       </ul>
       <ul class="navbar-nav align-items-lg-center">
         <sec:authorize access="isAuthenticated()">
+          <sec:authorize access="hasAnyRole('CLIENTE','JEFE_BODEGA','ADMINISTRADOR')">
+            <li class="nav-item">
+              <a class="nav-link campanita" href="${pageContext.request.contextPath}/notificaciones" aria-label="Avisos">
+                <i class="bi bi-bell-fill"></i><span class="d-lg-none ms-1">Avisos</span>
+                <c:if test="${avisosSinLeer > 0}"><span class="cuenta"><c:out value="${avisosSinLeer > 99 ? '99+' : avisosSinLeer}"/></span></c:if>
+              </a>
+            </li>
+          </sec:authorize>
           <li class="nav-item"><a class="nav-link" href="${pageContext.request.contextPath}/dashboard"><i class="bi bi-speedometer2 me-1"></i>Mi panel</a></li>
           <li class="nav-item">
             <form action="${pageContext.request.contextPath}/logout" method="post" class="d-inline">

@@ -48,7 +48,7 @@ public class SecurityConfig {
             "/tejas-upvc", "/tejas-upvc/**",
             "/login", "/registro", "/recuperar-password",
             "/error/**", "/mantenimiento",
-            "/static/**", "/css/**", "/js/**", "/images/**", "/icons/**", "/fonts/**",
+            "/static/**", "/css/**", "/js/**", "/vendor/**", "/images/**", "/icons/**", "/fonts/**",
             // Fotos de productos subidas por el admin: se muestran en el catálogo
             // público (productos-lista.jsp, producto-detalle.jsp), así que el
             // navegador debe poder cargarlas SIN estar autenticado. Si no están

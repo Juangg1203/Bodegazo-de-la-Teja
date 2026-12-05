@@ -14,9 +14,24 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class GlobalModelAttributesAdvice {
 
     private final ConfiguracionRepository configuracionRepository;
+    private final com.bodegazo.ferreteria.pedidos.NotificacionService notificacionService;
 
-    public GlobalModelAttributesAdvice(ConfiguracionRepository configuracionRepository) {
+    public GlobalModelAttributesAdvice(ConfiguracionRepository configuracionRepository,
+                                       com.bodegazo.ferreteria.pedidos.NotificacionService notificacionService) {
         this.configuracionRepository = configuracionRepository;
+        this.notificacionService = notificacionService;
+    }
+
+    /** Avisos sin leer (campanita de la barra). Solo para usuarios con sesión. */
+    @ModelAttribute("avisosSinLeer")
+    public Long avisosSinLeer(@org.springframework.security.core.annotation.AuthenticationPrincipal
+                              com.bodegazo.ferreteria.security.CustomUserPrincipal usuario) {
+        if (usuario == null) return 0L;
+        try {
+            return notificacionService.sinLeer(usuario.getId(), com.bodegazo.ferreteria.pedidos.Roles.esGestor(usuario));
+        } catch (RuntimeException e) {
+            return 0L; // un aviso nunca debe tumbar una página
+        }
     }
 
     @ModelAttribute("empresaTelefono")

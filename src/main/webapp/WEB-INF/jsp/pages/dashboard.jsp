@@ -13,6 +13,17 @@
       <p class="text-muted mb-0">Tus opciones principales están en el menú de arriba.</p>
     </div>
 
+    <!-- ================= Tienda en línea (Administrador y Jefe de Bodega) ================= -->
+    <c:if test="${not empty pedidosContadores}">
+      <h5 class="titulo-seccion"><i class="bi bi-box2-heart-fill text-accent"></i>Tienda en línea</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><a class="text-decoration-none" href="${pageContext.request.contextPath}/administracion/pedidos"><div class="card card-bodegazo stat-card ${pedidosContadores.porCotizar > 0 ? 'stat-alerta' : ''}"><span class="stat-icono"><i class="bi bi-calculator"></i></span><div><div class="stat-valor">${pedidosContadores.porCotizar}</div><div class="stat-label">Domicilios por cotizar</div></div></div></a></div>
+        <div class="col-6 col-md-3"><a class="text-decoration-none" href="${pageContext.request.contextPath}/administracion/pedidos?estado=PAGO_PENDIENTE"><div class="card card-bodegazo stat-card"><span class="stat-icono"><i class="bi bi-wallet2"></i></span><div><div class="stat-valor">${pedidosContadores.porPagar}</div><div class="stat-label">Esperando pago</div></div></div></a></div>
+        <div class="col-6 col-md-3"><a class="text-decoration-none" href="${pageContext.request.contextPath}/administracion/pedidos"><div class="card card-bodegazo stat-card"><span class="stat-icono"><i class="bi bi-box-seam"></i></span><div><div class="stat-valor">${pedidosContadores.porPreparar}</div><div class="stat-label">Por preparar</div></div></div></a></div>
+        <div class="col-6 col-md-3"><a class="text-decoration-none" href="${pageContext.request.contextPath}/administracion/rutas"><div class="card card-bodegazo stat-card ${pedidosContadores.porDespachar > 0 ? 'stat-oscura' : ''}"><span class="stat-icono"><i class="bi bi-truck"></i></span><div><div class="stat-valor">${pedidosContadores.porDespachar}</div><div class="stat-label">Por despachar</div></div></div></a></div>
+      </div>
+    </c:if>
+
     <!-- ================= ADMINISTRADOR: panel administrativo, estadísticas y control ================= -->
     <c:if test="${esAdmin}">
       <div class="alert alert-light border d-flex align-items-center mb-4">
@@ -265,6 +276,7 @@
 
     <!-- ================= CLIENTE: mis cotizaciones y compras ================= -->
     <c:if test="${esCliente}">
+      <a href="${pageContext.request.contextPath}/pedidos" class="btn btn-accent mb-4"><i class="bi bi-bag-check-fill me-1"></i>Ver mis pedidos y su seguimiento</a>
       <c:choose>
         <c:when test="${not empty misCotizaciones || not empty misCompras}">
           <div class="row g-3 mb-4">

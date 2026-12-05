@@ -2335,3 +2335,96 @@ main { animation: bz-pagina 400ms ease both; }
 
 .btn-group > .btn-outline-accent { border-color: var(--bz-teja-100); }
 .btn-group > .btn:hover { transform: none; }
+
+/* =====================================================================
+   Tienda en línea: compra, pedidos, seguimiento y panel de pedidos
+   ===================================================================== */
+
+/* Pasos de la compra (1 Datos · 2 Resumen y pago · 3 Seguimiento) */
+.pasos-compra { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; padding: 0; list-style: none; }
+.pasos-compra li { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--bz-piedra-2); font-size: .92rem; }
+.pasos-compra li .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--bz-arena); color: var(--bz-piedra); font-size: .85rem; }
+.pasos-compra li.activo { color: var(--bz-carbon-2); }
+.pasos-compra li.activo .num { background: var(--bz-teja); color: #fff; box-shadow: var(--bz-sombra-teja); }
+.pasos-compra li.hecho .num { background: var(--bz-ok); color: #fff; }
+.pasos-compra li + li::before { content: ""; width: 26px; height: 2px; background: var(--bz-linea); margin-right: .25rem; }
+
+/* Renglón de producto con foto */
+.item-compra { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; border-bottom: 1px solid var(--bz-linea); }
+.item-compra:last-child { border-bottom: 0; }
+.item-compra .foto { flex: none; width: 58px; height: 58px; border-radius: 12px; background: var(--bz-arena); display: grid; place-items: center; overflow: hidden; color: var(--bz-piedra-2); font-size: 1.4rem; }
+.item-compra .foto img { width: 100%; height: 100%; object-fit: cover; }
+.item-compra .info { flex: 1; min-width: 0; }
+.item-compra .info .nombre { font-weight: 700; line-height: 1.2; }
+.item-compra .info .meta { font-size: .85rem; color: var(--bz-piedra); }
+.item-compra .valor { font-weight: 800; white-space: nowrap; }
+
+/* Opciones grandes tipo tarjeta (entrega / pago) */
+.opcion-tarjeta { display: block; border: 2px solid var(--bz-linea); border-radius: 16px; padding: 1rem 1.1rem; cursor: pointer; transition: border-color var(--bz-t) var(--bz-ease), background var(--bz-t) var(--bz-ease); background: #fff; height: 100%; }
+.opcion-tarjeta:hover { border-color: var(--bz-teja-100); }
+.opcion-tarjeta input { margin-right: .5rem; accent-color: var(--bz-teja); }
+.opcion-tarjeta:has(input:checked) { border-color: var(--bz-teja); background: var(--bz-teja-50); }
+.opcion-tarjeta .titulo { font-weight: 800; }
+.opcion-tarjeta .desc { font-size: .88rem; color: var(--bz-piedra); margin-top: .2rem; }
+
+/* Mapa para marcar la ubicación */
+.mapa-entrega { height: 320px; border-radius: 16px; border: 1px solid var(--bz-linea); overflow: hidden; z-index: 0; }
+@media (max-width: 576px) { .mapa-entrega { height: 260px; } }
+
+/* Aviso del domicilio */
+.aviso-domicilio { border-radius: 16px; padding: 1rem 1.1rem; display: flex; gap: .8rem; align-items: flex-start; }
+.aviso-domicilio i { font-size: 1.4rem; line-height: 1; }
+.aviso-domicilio.ok { background: var(--bz-ok-50); color: #12553a; }
+.aviso-domicilio.pendiente { background: var(--bz-alerta-50); color: #6b4a05; }
+.aviso-domicilio.info { background: var(--bz-info-50); color: #1d4677; }
+
+/* Línea de tiempo del pedido */
+.linea-tiempo { display: flex; list-style: none; padding: 0; margin: 0; position: relative; }
+.linea-tiempo li { flex: 1; text-align: center; position: relative; font-size: .82rem; font-weight: 700; color: var(--bz-piedra-2); padding-top: 2.6rem; }
+.linea-tiempo li::before { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 4px; background: var(--bz-linea); z-index: 0; }
+.linea-tiempo li:first-child::before { display: none; }
+.linea-tiempo li .punto { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid var(--bz-linea); display: grid; place-items: center; z-index: 1; font-size: .95rem; }
+.linea-tiempo li.hecho { color: var(--bz-carbon-2); }
+.linea-tiempo li.hecho::before { background: var(--bz-ok); }
+.linea-tiempo li.hecho .punto { background: var(--bz-ok); border-color: var(--bz-ok); color: #fff; }
+.linea-tiempo li.actual .punto { background: var(--bz-teja); border-color: var(--bz-teja); box-shadow: 0 0 0 6px var(--bz-teja-50); }
+@media (max-width: 576px) {
+    .linea-tiempo { flex-direction: column; gap: 1rem; }
+    .linea-tiempo li { text-align: left; padding: .35rem 0 .35rem 3rem; }
+    .linea-tiempo li::before { top: -1rem; left: 15px; width: 4px; height: 100%; }
+    .linea-tiempo li .punto { left: 0; top: 0; transform: none; }
+}
+
+/* Historial */
+.historial { list-style: none; padding: 0; margin: 0; }
+.historial li { position: relative; padding: 0 0 1rem 1.4rem; border-left: 2px solid var(--bz-linea); margin-left: .4rem; }
+.historial li::before { content: ""; position: absolute; left: -7px; top: .25rem; width: 12px; height: 12px; border-radius: 50%; background: var(--bz-teja); }
+.historial li:last-child { padding-bottom: 0; }
+.historial .fecha { font-size: .8rem; color: var(--bz-piedra); }
+
+/* Insignias de estado */
+.badge-estado { font-weight: 700; border-radius: 999px; padding: .35em .7em; font-size: .78rem; }
+.badge-estado.e-RECIBIDO, .badge-estado.e-PAGO_PENDIENTE { background: var(--bz-alerta-50); color: #7a5306; }
+.badge-estado.e-PAGO_VERIFICADO, .badge-estado.e-CONFIRMADO { background: var(--bz-info-50); color: #1d4677; }
+.badge-estado.e-EN_PREPARACION, .badge-estado.e-PREPARADO { background: var(--bz-teja-50); color: var(--bz-teja-700); }
+.badge-estado.e-ASIGNADO_RUTA, .badge-estado.e-EN_CAMINO { background: #efe9ff; color: #4b2a9c; }
+.badge-estado.e-ENTREGADO, .badge-estado.p-PAGADO { background: var(--bz-ok-50); color: #12553a; }
+.badge-estado.e-CANCELADO, .badge-estado.p-DEVOLUCION_PENDIENTE { background: var(--bz-error-50); color: #8f2414; }
+.badge-estado.p-PENDIENTE { background: var(--bz-alerta-50); color: #7a5306; }
+.badge-estado.p-CONTRA_ENTREGA { background: var(--bz-info-50); color: #1d4677; }
+
+/* Tarjeta de pedido en "Mis pedidos" */
+.pedido-tarjeta { display: block; text-decoration: none; color: inherit; }
+.pedido-tarjeta:hover { color: inherit; }
+.pedido-tarjeta .card { transition: transform var(--bz-t) var(--bz-ease), box-shadow var(--bz-t) var(--bz-ease); }
+.pedido-tarjeta:hover .card { transform: translateY(-2px); box-shadow: var(--bz-sombra); }
+
+/* Campanita de avisos */
+.campanita { position: relative; }
+.campanita .cuenta { position: absolute; top: 2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--bz-sol); color: var(--bz-carbon); font-size: .7rem; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+.aviso-item.no-leida { background: var(--bz-teja-50); }
+
+/* Tablas del panel de pedidos */
+.tabla-pedidos td, .tabla-pedidos th { font-size: .9rem; }
+.tabla-pedidos .productos-lista { font-size: .82rem; color: var(--bz-piedra); max-width: 260px; }
+.filtros-pedidos .form-control, .filtros-pedidos .form-select { font-size: .9rem; }

@@ -12,6 +12,13 @@ public interface PagoWompiService {
     /** Crea un intento de pago nuevo (referencia única) para la cotización. */
     PagoWompi iniciarPago(Long cotizacionId);
 
+    /**
+     * Crea un intento de pago para un pedido de la tienda en línea, por el
+     * total en línea (productos + domicilio, con la comisión ya repartida).
+     */
+    PagoWompi iniciarPagoPedido(Long cotizacionId, Long pedidoId, java.math.BigDecimal totalEnLinea,
+                                java.math.BigDecimal totalBase);
+
     /** Firma de integridad que exige el Web Checkout para ese pago. */
     String firmaIntegridad(PagoWompi pago);
 

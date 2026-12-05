@@ -1,0 +1,28 @@
+package com.bodegazo.ferreteria.repository;
+
+import com.bodegazo.ferreteria.entity.Notificacion;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface NotificacionRepository extends JpaRepository<Notificacion, Long> {
+
+    List<Notificacion> findTop50ByUsuarioIdOrderByFechaDesc(Long usuarioId);
+
+    List<Notificacion> findTop50ByParaPersonalTrueOrderByFechaDesc();
+
+    long countByUsuarioIdAndLeidaFalse(Long usuarioId);
+
+    long countByParaPersonalTrueAndLeidaFalse();
+
+    @Modifying
+    @Query("update Notificacion n set n.leida = true where n.usuario.id = :usuarioId and n.leida = false")
+    int marcarLeidasDeUsuario(@Param("usuarioId") Long usuarioId);
+
+    @Modifying
+    @Query("update Notificacion n set n.leida = true where n.paraPersonal = true and n.leida = false")
+    int marcarLeidasDePersonal();
+}
