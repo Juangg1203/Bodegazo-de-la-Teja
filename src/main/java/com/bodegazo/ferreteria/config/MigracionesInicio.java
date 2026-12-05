@@ -35,7 +35,8 @@ public class MigracionesInicio implements ApplicationRunner {
 
     private static final List<String> MIGRACIONES = List.of(
             "2026-12-01-pagos-wompi.sql",
-            "2026-12-02-precios.sql"
+            "2026-12-02-precios.sql",
+            "2026-12-05-fotos-productos.sql"
     );
 
     private final DataSource dataSource;
