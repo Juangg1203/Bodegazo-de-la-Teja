@@ -1,0 +1,56 @@
+nombre	pagina	url_imagen	estado
+emulsion-sika-galon	https://www.homecenter.com.co/homecenter-co/product/66859/	https://media.falabella.com/sodimacCO/66859/w=1036,h=832,f=jpg	OK - homecenter
+emulsion-sika-cunete	https://www.homecenter.com.co/homecenter-co/product/66860/	https://media.falabella.com/sodimacCO/66860/w=1036,h=832,f=jpg	OK - homecenter
+alumol-ipa-galon	https://ipaindustria.com/catalogo-de-productos-ipa/	https://ipaindustria.com/wp-content/uploads/2025/08/aluminio_1g_png1.png	OK - fabricante; galón "IPA Pintura de Aluminio" (la pintura asfáltica de aluminio de IPA)
+alumol-ipa-cunete	https://ipaindustria.com/catalogo-de-productos-ipa/	https://ipaindustria.com/wp-content/uploads/2025/08/Envase-ipa.png	OK - fabricante; cuñete IPA genérico, la etiqueta no dice el nombre del producto
+asfalto-liquido-galon	https://ipaindustria.com/producto/ipa-asfalto-liquido/	https://ipaindustria.com/wp-content/uploads/2025/08/asfalto_liquido_1g_t.png	OK - fabricante (IPA Asfalto Líquido, galón)
+asfalto-liquido-cunete	https://ipaindustria.com/catalogo-de-productos-ipa/	https://ipaindustria.com/wp-content/uploads/2025/08/Envase-ipa.png	OK - fabricante; cuñete IPA genérico, la etiqueta no dice el nombre del producto
+cemento-plastico-ipa-galon	https://ipaindustria.com/producto/ipa-cemento-plastico/	https://ipaindustria.com/wp-content/uploads/2025/08/cemento_plastico_1g_t.png	OK - fabricante
+cemento-plastico-ipa-cunete	https://ipaindustria.com/catalogo-de-productos-ipa/	https://ipaindustria.com/wp-content/uploads/2025/08/Envase-ipa.png	OK - fabricante; cuñete IPA genérico, la etiqueta no dice el nombre del producto
+impac-7000-cunete	https://imperocc.com/producto/impac-7000-imp0006	https://mxp-prod-imgs.s3.amazonaws.com/original//IMP0006.png	OK - distribuidor (Imperocc); balde 19 L, empaque puede variar del de Colombia
+sikafill-7-galon	https://col.sika.com/es/construccion/impermeabilizacion/impermeabilizacion-espacios-exteriores/cubiertas-terrazas/sikafill-7-powerco.html	https://dynamicmedia.sika.com/adobe/assets/urn:aaid:aem:a11b6f29-b258-4e8f-81bd-86880c09ac2c/as/co-SikaFill-Power-7-A%C3%B1os-1-gl-00480496.png?smartcrop=1-1&width=1200&height=1200	OK - fabricante (Sika Colombia), 4.2 kg
+sikafill-7-cunete	https://www.homecenter.com.co/homecenter-co/product/445765/	https://media.falabella.com/sodimacCO/445765/w=1036,h=832,f=jpg	OK - homecenter, gris 22 kg
+sikafill-100-galon	https://www.homecenter.com.co/homecenter-co/product/3110875/	https://media.falabella.com/sodimacCO/3110875/w=1036,h=832,f=jpg	OK - homecenter, gris 4.5 kg
+sikafill-100-cunete	https://www.homecenter.com.co/homecenter-co/product/626520/	https://media.falabella.com/sodimacCO/626520/w=1036,h=832,f=jpg	OK - homecenter, gris 22 kg
+impertexas-7-galon	https://www.homecenter.com.co/homecenter-co/product/685005/	https://media.falabella.com/sodimacCO/685005/w=1036,h=832,f=jpg	OK - homecenter, gris 1 galón
+impertexas-7-cunete	https://texsa.com.co/producto/producto-impermeabilizante-acrilico-impertexsa/	https://texsa.com.co/wp-content/uploads/2023/01/IMPERTEXSA-7-20kg-72-600x675-1.jpg	OK - fabricante (Texsa), 20 kg; 600x675
+manto-colombia-fiberglass	https://www.homecenter.com.co/homecenter-co/product/264328/	https://media.falabella.com/sodimacCO/264328/w=1036,h=832,f=jpg	OK - homecenter
+manto-ipa	https://ipaindustria.com/producto/ipa-aluflex/	https://ipaindustria.com/wp-content/uploads/2025/08/IPA-ALUFLEX-2.0-1.png	OK - fabricante (IPA Aluflex 2.0)
+manto-roofer-3000	https://edil.com.co/producto/mantos-roofer-3000-y-3500/	https://edil.com.co/wp-content/uploads/2024/07/mantos-roofer-3000-3500-01.png	OK - fabricante (Edil); misma página para 3000 y 3500
+manto-roofer-3500	https://edil.com.co/producto/mantos-roofer-3000-y-3500/	https://edil.com.co/wp-content/uploads/2024/07/mantos-roofer-3000-3500-02.png	OK - fabricante (Edil); misma página para 3000 y 3500
+manto-edil-atv100	https://edil.com.co/producto/manto-real-atv/	https://edil.com.co/wp-content/uploads/2024/06/manto-atv30-rollo-cerrado.png	OK - fabricante (Edil Manto Real ATV); la foto es de la línea ATV, no dice 100
+manto-edil-atv30	https://edil.com.co/producto/manto-real-atv/	https://edil.com.co/wp-content/uploads/2024/06/manto-atv30-rollo-cerrado1.png	OK - fabricante (Edil Manto Real ATV 30)
+manto-texsa-aluadhesivo	https://www.homecenter.com.co/homecenter-co/product/478732/	https://media.falabella.com/sodimacCO/478732/w=1036,h=832,f=jpg	OK - homecenter (Alumanto Autoadhesivo Texsa)
+manto-texsa-adhesivo-negro	https://texsa.com.co/producto/hydroguard-autoadhesivo/	https://texsa.com.co/wp-content/uploads/2023/01/HIDROGUARD-2AD-72-RSTABLE.png	OK - fabricante (Texsa Hydroguard autoadhesivo negro 2 mm)
+manto-gravillado-rojo	https://edil.com.co/producto/mantos-poliester-granulados/	https://edil.com.co/wp-content/uploads/2024/08/rollo2-piso-1.png	OK - fabricante (Edil granulado rojo)
+manto-gravillado-verde	https://edil.com.co/producto/mantos-poliester-granulados/	https://edil.com.co/wp-content/uploads/2024/08/rollo2-piso.png	OK - fabricante (Edil granulado verde)
+manto-gravillado-gris	https://edil.com.co/producto/mantos-poliester-granulados/	https://edil.com.co/wp-content/uploads/2024/08/rollo2-piso-3.png	OK - fabricante (Edil granulado gris)
+cinta-flanche-texsa	https://texsa.com.co/producto/cintas-autoadhesivas-tapagoteras-texsa-tape-con-foil-de-aluminio/	https://texsa.com.co/wp-content/uploads/2023/01/TAPA-GOTERAS-TAPE-25x10-RSTABLE.png	OK - fabricante (Texsa Tape foil aluminio); se ve el empaque del rollo
+teja-colonial-terracota	https://www.homecenter.com.co/homecenter-co/product/918325/	https://media.falabella.com/sodimacCO/918325/w=1036,h=832,f=jpg	OK - homecenter (Bolkow, se ve rojo terracota)
+teja-colonial-traslucida	https://www.homecenter.com.co/homecenter-co/product/00361/	https://media.falabella.com/sodimacCO/00361/w=1036,h=832,f=jpg	OK - homecenter (Ajover PVC complemento española/colonial, opal)
+teja-trapezoidal-azul	https://solotejas.com/producto/teja-upvc-color/	https://solotejas.com/wp-content/uploads/2019/08/upc-azul.jpg	OK - distribuidor (Solo Tejas); 600x600
+teja-trapezoidal-roja	https://solotejas.com/producto/teja-upvc-color/	https://solotejas.com/wp-content/uploads/2026/02/entregas-2026-02-10T140621.728.png	OK - distribuidor (Solo Tejas)
+teja-trapezoidal-verde	https://solotejas.com/producto/teja-upvc-color/	https://solotejas.com/wp-content/uploads/2019/08/TEJA-PRUEBA.jpg	OK - distribuidor (Solo Tejas); 600x600
+teja-trapezoidal-blanca	https://www.homecenter.com.co/homecenter-co/product/917843/	https://media.falabella.com/sodimacCO/917843/w=1036,h=832,f=jpg	OK - homecenter (Bolkow cresta alta blanca)
+teja-trapezoidal-transparente	https://www.homecenter.com.co/homecenter-co/product/3064947/	https://media.falabella.com/sodimacCO/3064947/w=1036,h=832,f=jpg	OK - homecenter (PET trapezoidal Ultraklar); trae la etiqueta impresa del fabricante en una esquina
+caballete-colonial-terracota	https://www.homecenter.com.co/homecenter-co/product/918326/	https://media.falabella.com/sodimacCO/918326/w=1036,h=832,f=jpg	OK - homecenter (Bolkow)
+caballete-trapezoidal-blanco	https://www.homecenter.com.co/homecenter-co/product/620983/	https://media.falabella.com/sodimacCO/620983/w=1036,h=832,f=jpg	OK - homecenter (Klar TK5, sin logo)
+caballete-trapezoidal-azul	https://www.homecenter.com.co/homecenter-co/product/683341/	https://media.falabella.com/sodimacCO/683341/w=1036,h=832,f=jpg	OK - homecenter (Klar); logo pequeño del fabricante Klar en la esquina, no hay otra limpia
+tornillo-capuchon-colonial	https://www.homecenter.com.co/homecenter-co/product/918328/	https://media.falabella.com/sodimacCO/918328/w=1036,h=832,f=jpg	OK - homecenter (fijación Bolkow colonial, capuchón terracota); no dice la medida
+tornillo-capuchon-cresta-alta	https://www.homecenter.com.co/homecenter-co/product/917858/	https://media.falabella.com/sodimacCO/917858/w=1036,h=832,f=jpg	OK - homecenter (fijación Bolkow UPVC, capuchón rojo); no dice la medida
+sikaflex-1a-plus-gris	https://www.homecenter.com.co/homecenter-co/product/738095/	https://media.falabella.com/sodimacCO/738095/w=1036,h=832,f=jpg	OK - homecenter (1A Plus Purform gris)
+sikaflex-universal	https://www.homecenter.com.co/homecenter-co/product/690582/	https://media.falabella.com/sodimacCO/690582_01/w=1036,h=832,f=jpg	OK - homecenter (2ª foto de la galería, la 1ª es un collage)
+emulsion-fiberglass-galon	-	-	SALTADO - No encontré la emulsión de Fiberglass (FL-50 Pro) con foto limpia; isover.com.co bloquea el acceso automático
+emulsion-fiberglass-cunete	-	-	SALTADO - Igual que el galón: no hay foto limpia accesible
+impac-7000-galon	-	-	SALTADO - Solo encontré Impac 7000 en balde de 19 L; no hay foto del galón
+manto-metalex-fiberglass	-	-	SALTADO - La única foto (madeimper.com.co) mide 440x330, menos de 500 px; isover.com.co bloqueado
+manto-adhesivo-negro	-	-	SALTADO - Las fotos de autoadhesivo 2 mm que encontré son de cara aluminio/gris; la negra es la Texsa Hydroguard, ya usada en manto-texsa-adhesivo-negro
+manto-fiberglass-xt500	-	-	SALTADO - La única foto (madeimper.com.co) mide 440x330, menos de 500 px
+cinta-flanche-edil	-	-	SALTADO - Edil no publica cinta flanche en su sitio y no encontré otra fuente
+teja-colonial-naranja	-	-	SALTADO - No encontré teja colonial UPVC naranja con foto limpia (solo terracota y ocre de Bolkow)
+teja-colonial-negra	-	-	SALTADO - No encontré teja colonial UPVC negra
+teja-colonial-transparente	-	-	SALTADO - No encontré colonial transparente; la única translúcida (Ajover opal) se usó para teja-colonial-traslucida
+teja-trapezoidal-traslucida	-	-	SALTADO - Las opal trapezoidales que encontré traen logo grande (Lusen, Mathiesen)
+caballete-colonial-naranja	-	-	SALTADO - No encontré caballete colonial UPVC naranja
+limatesa-colonial-naranja	-	-	SALTADO - No encontré limatesa UPVC (solo de fibrocemento Eternit, con logo Proteja)
+limatesa-colonial-terracota	-	-	SALTADO - No encontré limatesa UPVC terracota
