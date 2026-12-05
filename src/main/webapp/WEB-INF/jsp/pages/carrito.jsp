@@ -87,7 +87,7 @@
         </div>
 
         <div class="card card-bodegazo p-4">
-          <h5 class="fw-bold mb-3"><i class="bi bi-clipboard-check text-accent me-2"></i>Confirmar cotización</h5>
+          <h5 class="fw-bold mb-3"><i class="bi bi-bag-check-fill text-accent me-2"></i>Finalizar pedido</h5>
           <form action="${pageContext.request.contextPath}/cotizaciones/confirmar" method="post">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
@@ -119,22 +119,37 @@
             </c:choose>
 
             <c:choose>
-              <c:when test="${!esPersonal && pagoEnLineaDisponible}">
-                <button type="submit" name="pagarAhora" value="true" class="btn btn-accent btn-lg w-100 mt-2" ${empty miCliente ? 'disabled' : ''}>
-                  <i class="bi bi-lock-fill me-1"></i> Pagar ahora con Wompi
-                </button>
-                <div class="small mt-2 mb-2">
-                  <div class="d-flex justify-content-between text-muted"><span>Productos</span><span><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-                  <div class="d-flex justify-content-between text-muted"><span>Comisión por pago en línea</span><span><fmt:formatNumber value="${comisionEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-                  <div class="d-flex justify-content-between fw-bold"><span>Total a pagar en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-                  <p class="text-muted text-center mt-2 mb-0">Tarjeta, PSE, Nequi o Bancolombia. Si pagas en la tienda no hay comisión.</p>
+              <c:when test="${!esPersonal}">
+                <p class="fw-semibold mb-2">¿Cómo quieres pagar?</p>
+
+                <c:if test="${pagoEnLineaDisponible}">
+                  <div class="border rounded p-3 mb-3">
+                    <div class="fw-bold mb-1"><i class="bi bi-credit-card-fill text-accent me-1"></i>Pagar en línea ahora</div>
+                    <div class="small text-muted mb-2">Tarjeta, PSE, Nequi o Bancolombia. Los precios en línea incluyen el costo de la pasarela de pago.</div>
+                    <c:forEach var="item" items="${carrito}">
+                      <div class="d-flex justify-content-between small">
+                        <span class="text-truncate me-2"><c:out value="${item.cantidad}"/> × <c:out value="${item.nombre}"/></span>
+                        <span><fmt:formatNumber value="${item.subtotalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
+                      </div>
+                    </c:forEach>
+                    <div class="d-flex justify-content-between fw-bold mt-1 mb-2"><span>Total en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                    <button type="submit" name="pagarAhora" value="true" class="btn btn-accent w-100" ${empty miCliente ? 'disabled' : ''}>
+                      <i class="bi bi-lock-fill me-1"></i> Pagar en línea con Wompi
+                    </button>
+                  </div>
+                </c:if>
+
+                <div class="border rounded p-3">
+                  <div class="fw-bold mb-1"><i class="bi bi-whatsapp text-success me-1"></i>Enviar cotización por WhatsApp</div>
+                  <div class="small text-muted mb-2">Te atendemos por WhatsApp y pagas en la tienda o por transferencia, sin recargo.</div>
+                  <div class="d-flex justify-content-between fw-bold mb-2"><span>Total</span><span><fmt:formatNumber value="${totalCarrito}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                  <button type="submit" name="enviarWhatsapp" value="true" class="btn btn-success w-100" ${empty miCliente ? 'disabled' : ''}>
+                    <i class="bi bi-whatsapp me-1"></i> Enviar por WhatsApp
+                  </button>
                 </div>
-                <button type="submit" class="btn btn-outline-accent w-100" ${empty miCliente ? 'disabled' : ''}>
-                  <i class="bi bi-file-earmark-text me-1"></i> Solo guardar como cotización
-                </button>
               </c:when>
               <c:otherwise>
-                <button type="submit" class="btn btn-accent btn-lg w-100 mt-2" ${(!esPersonal && empty miCliente) ? 'disabled' : ''}>
+                <button type="submit" class="btn btn-accent btn-lg w-100 mt-2">
                   <i class="bi bi-check-circle-fill me-1"></i> Confirmar cotización
                 </button>
               </c:otherwise>

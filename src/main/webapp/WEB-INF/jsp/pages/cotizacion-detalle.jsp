@@ -118,11 +118,16 @@
 
         <c:if test="${puedePagarEnLinea}">
           <div class="card card-bodegazo p-4 mb-3">
-            <h6 class="fw-bold mb-2"><i class="bi bi-credit-card-fill text-accent me-2"></i>Paga en línea</h6>
-            <p class="text-muted small">Paga seguro con tarjeta, PSE, Nequi o Bancolombia a través de Wompi.</p>
+            <h6 class="fw-bold mb-2"><i class="bi bi-credit-card-fill text-accent me-2"></i>Pagar en línea</h6>
+            <p class="text-muted small">Tarjeta, PSE, Nequi o Bancolombia. Los precios en línea incluyen el costo de la pasarela de pago.</p>
             <div class="small mb-3">
-              <div class="d-flex justify-content-between text-muted"><span>Comisión por pago en línea</span><span><fmt:formatNumber value="${comisionEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-              <div class="d-flex justify-content-between fw-bold"><span>Total a pagar en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+              <c:forEach var="item" items="${cotizacion.items}">
+                <div class="d-flex justify-content-between">
+                  <span class="text-truncate me-2"><c:out value="${item.cantidad}"/> × <c:out value="${item.nombreProducto}"/></span>
+                  <span><fmt:formatNumber value="${item.subtotalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
+                </div>
+              </c:forEach>
+              <div class="d-flex justify-content-between fw-bold mt-1"><span>Total en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
             </div>
             <form action="${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/pagar-wompi" method="post">
               <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -130,6 +135,15 @@
                 <i class="bi bi-lock-fill me-1"></i> Pagar con Wompi
               </button>
             </form>
+          </div>
+        </c:if>
+        <c:if test="${!esPersonal && cotizacion.estado == 'PENDIENTE'}">
+          <div class="card card-bodegazo p-4 mb-3">
+            <h6 class="fw-bold mb-2"><i class="bi bi-whatsapp text-success me-2"></i>Enviar por WhatsApp</h6>
+            <p class="text-muted small">Te atendemos por WhatsApp y pagas en la tienda o por transferencia, sin recargo: <strong><fmt:formatNumber value="${cotizacion.total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></strong>.</p>
+            <a href="<c:out value='${whatsappUrl}'/>" target="_blank" rel="noopener" class="btn btn-success w-100">
+              <i class="bi bi-whatsapp me-1"></i> Enviar cotización por WhatsApp
+            </a>
           </div>
         </c:if>
       </div>

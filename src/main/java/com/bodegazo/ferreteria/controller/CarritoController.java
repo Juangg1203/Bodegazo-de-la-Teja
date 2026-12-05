@@ -132,9 +132,14 @@ public class CarritoController {
         model.addAttribute("totalCarrito", total);
         model.addAttribute("esPersonal", esPersonal);
         model.addAttribute("pagoEnLineaDisponible", wompiProperties.isConfigurado());
-        BigDecimal comision = wompiProperties.comisionPara(total);
-        model.addAttribute("comisionEnLinea", comision);
-        model.addAttribute("totalEnLinea", total.add(comision));
+        // Opción "pagar en línea": la comisión de Wompi va dentro del precio de cada producto.
+        BigDecimal factor = wompiProperties.factorEnLinea(total);
+        BigDecimal totalEnLinea = BigDecimal.ZERO;
+        for (ItemCarritoDTO item : carrito) {
+            item.setPrecioEnLinea(WompiProperties.precioEnLinea(item.getPrecioUnitario(), factor));
+            totalEnLinea = totalEnLinea.add(item.getSubtotalEnLinea());
+        }
+        model.addAttribute("totalEnLinea", totalEnLinea);
         if (esPersonal) {
             model.addAttribute("clientes", clienteRepository.findAll());
         } else {

@@ -83,9 +83,12 @@ public class PagoWompiServiceImpl implements PagoWompiService {
         PagoWompi pago = new PagoWompi();
         pago.setCotizacionId(cotizacionId);
         pago.setReferencia("BDT-" + cotizacionId + "-" + System.currentTimeMillis());
-        BigDecimal comision = wompi.comisionPara(cotizacion.getTotal());
-        pago.setComisionCentavos(aCentavos(comision));
-        pago.setMontoCentavos(aCentavos(cotizacion.getTotal().add(comision)));
+        // La comisión de Wompi va repartida dentro del precio de cada producto
+        // (el mismo cálculo que ve el cliente en el carrito y en la cotización).
+        BigDecimal totalEnLinea = wompi.totalEnLinea(cotizacion.getDetalles(),
+                DetalleCotizacion::getPrecioUnitario, DetalleCotizacion::getCantidad);
+        pago.setMontoCentavos(aCentavos(totalEnLinea));
+        pago.setComisionCentavos(aCentavos(totalEnLinea.subtract(cotizacion.getTotal())));
         return pagoRepository.save(pago);
     }
 

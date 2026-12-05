@@ -59,6 +59,43 @@ public class WompiProperties {
 
     private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
+    /**
+     * Factor por el que se multiplica cada precio cuando se paga en línea,
+     * para que la comisión quede repartida dentro de los productos
+     * (sin renglón de comisión aparte). Ej.: 1.0358 = +3,58 %.
+     */
+    public BigDecimal factorEnLinea(BigDecimal total) {
+        if (total == null || total.signum() <= 0) {
+            return BigDecimal.ONE;
+        }
+        return total.add(comisionPara(total)).divide(total, 10, RoundingMode.CEILING);
+    }
+
+    /**
+     * Precio unitario "en línea": precio de tienda × factor, redondeado hacia
+     * arriba a la centena. Como cada renglón se redondea hacia arriba, la suma
+     * siempre cubre la comisión completa de Wompi.
+     */
+    public static BigDecimal precioEnLinea(BigDecimal precio, BigDecimal factor) {
+        return precio.multiply(factor).divide(CIEN, 0, RoundingMode.CEILING).multiply(CIEN);
+    }
+
+    /** Total a cobrar en línea: suma de (precio en línea × cantidad) de cada renglón. */
+    public <T> BigDecimal totalEnLinea(java.util.Collection<T> renglones,
+                                       java.util.function.Function<T, BigDecimal> precio,
+                                       java.util.function.Function<T, BigDecimal> cantidad) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (T r : renglones) {
+            total = total.add(precio.apply(r).multiply(cantidad.apply(r)));
+        }
+        BigDecimal factor = factorEnLinea(total);
+        BigDecimal totalEnLinea = BigDecimal.ZERO;
+        for (T r : renglones) {
+            totalEnLinea = totalEnLinea.add(precioEnLinea(precio.apply(r), factor).multiply(cantidad.apply(r)));
+        }
+        return totalEnLinea;
+    }
+
     public boolean isConfigurado() {
         return !publicKey.isBlank() && !integritySecret.isBlank() && !eventsSecret.isBlank();
     }

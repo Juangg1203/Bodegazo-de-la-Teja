@@ -36,4 +36,14 @@ public class ItemDetalleDTO {
 
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
+
+    /** Precio unitario si se paga en línea (comisión de Wompi incluida). */
+    private BigDecimal precioEnLinea;
+
+    public BigDecimal getPrecioEnLinea() { return precioEnLinea; }
+    public void setPrecioEnLinea(BigDecimal precioEnLinea) { this.precioEnLinea = precioEnLinea; }
+
+    public BigDecimal getSubtotalEnLinea() {
+        return precioEnLinea == null ? null : precioEnLinea.multiply(cantidad);
+    }
 }

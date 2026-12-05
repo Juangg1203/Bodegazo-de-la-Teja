@@ -3,6 +3,8 @@ package com.bodegazo.ferreteria.controller;
 import com.bodegazo.ferreteria.dto.CotizacionDetalleDTO;
 import com.bodegazo.ferreteria.dto.CotizacionResumenDTO;
 import com.bodegazo.ferreteria.dto.ItemCarritoDTO;
+import com.bodegazo.ferreteria.dto.ItemDetalleDTO;
+import java.math.BigDecimal;
 import com.bodegazo.ferreteria.entity.Cliente;
 import com.bodegazo.ferreteria.repository.ClienteRepository;
 import com.bodegazo.ferreteria.security.CustomUserPrincipal;
@@ -47,9 +49,12 @@ public class CotizacionController {
     private final ClienteRepository clienteRepository;
     private final PdfGeneratorUtil pdfGeneratorUtil;
     private final WompiProperties wompiProperties;
+    private final WhatsappCotizacion whatsappCotizacion;
 
     public CotizacionController(CotizacionService cotizacionService, ClienteRepository clienteRepository,
-                                 PdfGeneratorUtil pdfGeneratorUtil, WompiProperties wompiProperties) {
+                                 PdfGeneratorUtil pdfGeneratorUtil, WompiProperties wompiProperties,
+                                 WhatsappCotizacion whatsappCotizacion) {
+        this.whatsappCotizacion = whatsappCotizacion;
         this.cotizacionService = cotizacionService;
         this.clienteRepository = clienteRepository;
         this.pdfGeneratorUtil = pdfGeneratorUtil;
@@ -103,8 +108,15 @@ public class CotizacionController {
         model.addAttribute("puedePagarEnLinea", wompiProperties.isConfigurado()
                 && "PENDIENTE".equals(detalle.getEstado())
                 && cotizacionService.esDelUsuario(id, usuario.getId()));
-        model.addAttribute("comisionEnLinea", wompiProperties.comisionPara(detalle.getTotal()));
-        model.addAttribute("totalEnLinea", detalle.getTotal().add(wompiProperties.comisionPara(detalle.getTotal())));
+        // Pagar en línea: la comisión de Wompi va dentro del precio de cada producto.
+        BigDecimal factor = wompiProperties.factorEnLinea(detalle.getTotal());
+        BigDecimal totalEnLinea = BigDecimal.ZERO;
+        for (ItemDetalleDTO item : detalle.getItems()) {
+            item.setPrecioEnLinea(WompiProperties.precioEnLinea(item.getPrecioUnitario(), factor));
+            totalEnLinea = totalEnLinea.add(item.getSubtotalEnLinea());
+        }
+        model.addAttribute("totalEnLinea", totalEnLinea);
+        model.addAttribute("whatsappUrl", whatsappCotizacion.enlace(detalle));
         return "pages/cotizacion-detalle";
     }
 
@@ -125,6 +137,7 @@ public class CotizacionController {
     @SuppressWarnings("unchecked")
     public String confirmar(@RequestParam(required = false) Long clienteId,
                              @RequestParam(defaultValue = "false") boolean pagarAhora,
+                             @RequestParam(defaultValue = "false") boolean enviarWhatsapp,
                              @AuthenticationPrincipal CustomUserPrincipal usuario,
                              HttpServletRequest request,
                              RedirectAttributes redirectAttributes) {
@@ -158,6 +171,10 @@ public class CotizacionController {
         // "Pagar ahora": el cliente sale directo a Wompi con el total exacto del carrito.
         if (pagarAhora && !esPersonal(usuario) && wompiProperties.isConfigurado()) {
             return "forward:/cotizaciones/" + id + "/pagar-wompi";
+        }
+        // "Enviar por WhatsApp": la cotización le llega a la tienda y se paga allá, sin comisión.
+        if (enviarWhatsapp) {
+            return "redirect:" + whatsappCotizacion.enlace(cotizacionService.obtenerDetalle(id));
         }
         redirectAttributes.addFlashAttribute("mensaje", "Cotización #" + id + " creada correctamente.");
         return "redirect:/cotizaciones/" + id;

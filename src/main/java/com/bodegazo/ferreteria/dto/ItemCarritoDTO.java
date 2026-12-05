@@ -43,4 +43,14 @@ public class ItemCarritoDTO implements Serializable {
     public void setCantidad(BigDecimal cantidad) { this.cantidad = cantidad; }
 
     public BigDecimal getSubtotal() { return precioUnitario.multiply(cantidad); }
+
+    /** Precio unitario si se paga en línea (comisión de Wompi incluida). */
+    private BigDecimal precioEnLinea;
+
+    public BigDecimal getPrecioEnLinea() { return precioEnLinea; }
+    public void setPrecioEnLinea(BigDecimal precioEnLinea) { this.precioEnLinea = precioEnLinea; }
+
+    public BigDecimal getSubtotalEnLinea() {
+        return precioEnLinea == null ? null : precioEnLinea.multiply(cantidad);
+    }
 }
