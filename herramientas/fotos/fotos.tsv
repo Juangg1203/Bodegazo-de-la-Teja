@@ -1,0 +1,56 @@
+# archivo	codigos (separados por coma)	que debe mostrar la foto
+emulsion-fiberglass-galon	EMU-FIB-14,EMU-FIB-1G	Emulsion asfaltica Fiberglass (Fiberglass Colombia), envase de galon o 1/4
+emulsion-fiberglass-cunete	EMU-FIB-MC,EMU-FIB-CU	Emulsion asfaltica Fiberglass, cunete / balde grande
+emulsion-sika-galon	EMU-SIK-MG,EMU-SIK-1G	Emulsion asfaltica Sika (Colombia), galon
+emulsion-sika-cunete	EMU-SIK-BA,EMU-SIK-CU	Emulsion asfaltica Sika, balde o cunete
+alumol-ipa-galon	ALU-IPA-14,ALU-IPA-MG,ALU-IPA-1G	Alumol de IPA (pintura asfaltica de aluminio), galon
+alumol-ipa-cunete	ALU-IPA-MC,ALU-IPA-CU	Alumol de IPA, cunete
+asfalto-liquido-galon	ASF-LIQ-14,ASF-LIQ-1G	Asfalto liquido / pintura asfaltica negra, galon
+asfalto-liquido-cunete	ASF-LIQ-CU	Asfalto liquido, cunete
+cemento-plastico-ipa-galon	CEM-IPA-1G	Cemento plastico de IPA, galon
+cemento-plastico-ipa-cunete	CEM-IPA-CU	Cemento plastico de IPA, cunete
+impac-7000-galon	IMPAC7000-1G	Impermeabilizante IMPAC 7000, galon
+impac-7000-cunete	IMPAC7000-CU	Impermeabilizante IMPAC 7000, cunete
+sikafill-7-galon	SIKAF7-1G	Sikafill 7 (Power) gris, galon
+sikafill-7-cunete	SIKAF7-CU	Sikafill 7 (Power) gris, cunete
+sikafill-100-galon	SIKAF100-1G	Sikafill 100 Super gris, galon
+sikafill-100-cunete	SIKAF100-CU	Sikafill 100 Super gris, cunete
+impertexas-7-galon	IMPTX7-1G	Impertexas 7 anos gris, galon
+impertexas-7-cunete	IMPTX7-CU	Impertexas 7 anos gris, cunete
+manto-metalex-fiberglass	MTX-2,MTX-25	Rollo de manto asfaltico Metalex Fiberglass
+manto-colombia-fiberglass	MCOL-FIB-2,MCOL-FIB-25	Rollo de manto Manto Colombia Fiberglass
+manto-ipa	MIPA-25,MIPA-27	Rollo de manto asfaltico IPA
+manto-roofer-3000	MROOF3000	Rollo de manto Roofer 3000
+manto-roofer-3500	MROOF3500	Rollo de manto Roofer 3500
+manto-edil-atv100	MEDIL-ATV100	Rollo de manto Edil ATV 100
+manto-edil-atv30	MEDIL-ATV30	Rollo de manto Edil ATV 30
+manto-adhesivo-negro	MADH-NEGRO	Rollo de manto autoadhesivo negro 2 mm
+manto-fiberglass-xt500	MFIB-XT500	Rollo de manto Fiberglass XT 500
+manto-texsa-aluadhesivo	MTEX-ALU-2	Rollo de manto Texsa aluadhesivo (cara de aluminio)
+manto-texsa-adhesivo-negro	MTEX-ADH-NEGRO	Rollo de manto adhesivo Texsa negro
+manto-gravillado-rojo	MGRAV-ROJ	Rollo de manto gravillado (mineral) color rojo
+manto-gravillado-verde	MGRAV-VER	Rollo de manto gravillado color verde
+manto-gravillado-gris	MGRAV-GRI	Rollo de manto gravillado color gris
+cinta-flanche-texsa	CINTA-TXS-10,CINTA-TXS-15,CINTA-TXS-20,CINTA-TXS-33	Rollo de cinta flanche autoadhesiva Texsa (cara de aluminio)
+cinta-flanche-edil	CINTA-EDIL-10,CINTA-EDIL-15,CINTA-EDIL-20,CINTA-EDIL-30	Rollo de cinta flanche autoadhesiva Edil
+teja-colonial-terracota	TCOL-590-TER,TCOL-1180-TER,TUC-590,TUC-1180	Teja UPVC tipo colonial (onda de teja de barro), color terracota
+teja-colonial-naranja	TCOL-590-NAR,TCOL-1180-NAR	Teja UPVC colonial, color naranja / teja
+teja-colonial-negra	TCOL-590-NEG,TCOL-1180-NEG	Teja UPVC colonial, color negro
+teja-colonial-transparente	TCOL-590-TRP	Teja colonial transparente (policarbonato o UPVC transparente)
+teja-colonial-traslucida	TCOL-590-TRL	Teja colonial traslucida (lechosa / opal)
+teja-trapezoidal-azul	TTA-590-AZU,TTA-1180-AZU,TTA-590,TTA-1180	Teja UPVC trapezoidal cresta alta, color azul
+teja-trapezoidal-roja	TTA-590-ROJ,TTA-1180-ROJ	Teja UPVC trapezoidal cresta alta, color rojo
+teja-trapezoidal-verde	TTA-590-VER,TTA-1180-VER	Teja UPVC trapezoidal cresta alta, color verde
+teja-trapezoidal-blanca	TTA-590-BLA,TTA-1180-BLA	Teja UPVC trapezoidal cresta alta, color blanco
+teja-trapezoidal-transparente	TTA-590-TRP-15	Teja trapezoidal transparente
+teja-trapezoidal-traslucida	TTA-590-TRL-15	Teja trapezoidal traslucida (lechosa / opal)
+caballete-colonial-naranja	CAB-COL-NAR	Caballete (cumbrera) para teja colonial UPVC, naranja
+caballete-colonial-terracota	CAB-COL-TER	Caballete para teja colonial UPVC, terracota
+caballete-trapezoidal-blanco	CAB-TRA-BLA	Caballete para teja trapezoidal UPVC, blanco
+caballete-trapezoidal-azul	CAB-TRA-AZU	Caballete para teja trapezoidal UPVC, azul
+limatesa-colonial-naranja	LIM-COL-NAR	Limatesa para teja colonial UPVC, naranja
+limatesa-colonial-terracota	LIM-COL-TER	Limatesa para teja colonial UPVC, terracota
+tornillo-capuchon-colonial	TOR-25	Tornillo para teja con capuchon (tapa de color), 2.5 pulgadas
+tornillo-capuchon-cresta-alta	TOR-3	Tornillo para teja con capuchon de colores, 3 pulgadas
+sikaflex-1a-plus-gris	SIKAFLEX-1A-GRIS	Sikaflex-1A Plus gris, tubo / cartucho
+sikaflex-universal	SIKAFLEX-UNIV	Sikaflex Universal, tubo / cartucho
