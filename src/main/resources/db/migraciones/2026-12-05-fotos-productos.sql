@@ -1,0 +1,44 @@
+-- Fotos reales de los productos (2026-12-05).
+-- Generado por herramientas/fotos/generar_sql.py: no editar a mano.
+SET search_path TO bodegazo, public;
+
+UPDATE productos SET imagen_principal = '/images/productos/emulsion-sika-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('EMU-SIK-MG', 'EMU-SIK-1G');
+UPDATE productos SET imagen_principal = '/images/productos/emulsion-sika-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('EMU-SIK-BA', 'EMU-SIK-CU');
+UPDATE productos SET imagen_principal = '/images/productos/alumol-ipa-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('ALU-IPA-14', 'ALU-IPA-MG', 'ALU-IPA-1G');
+UPDATE productos SET imagen_principal = '/images/productos/alumol-ipa-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('ALU-IPA-MC', 'ALU-IPA-CU');
+UPDATE productos SET imagen_principal = '/images/productos/asfalto-liquido-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('ASF-LIQ-14', 'ASF-LIQ-1G');
+UPDATE productos SET imagen_principal = '/images/productos/asfalto-liquido-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('ASF-LIQ-CU');
+UPDATE productos SET imagen_principal = '/images/productos/cemento-plastico-ipa-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('CEM-IPA-1G');
+UPDATE productos SET imagen_principal = '/images/productos/cemento-plastico-ipa-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('CEM-IPA-CU');
+UPDATE productos SET imagen_principal = '/images/productos/impac-7000-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('IMPAC7000-CU');
+UPDATE productos SET imagen_principal = '/images/productos/sikafill-7-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAF7-1G');
+UPDATE productos SET imagen_principal = '/images/productos/sikafill-7-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAF7-CU');
+UPDATE productos SET imagen_principal = '/images/productos/sikafill-100-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAF100-1G');
+UPDATE productos SET imagen_principal = '/images/productos/sikafill-100-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAF100-CU');
+UPDATE productos SET imagen_principal = '/images/productos/impertexas-7-galon.jpg', fecha_actualizacion = now() WHERE codigo IN ('IMPTX7-1G');
+UPDATE productos SET imagen_principal = '/images/productos/impertexas-7-cunete.jpg', fecha_actualizacion = now() WHERE codigo IN ('IMPTX7-CU');
+UPDATE productos SET imagen_principal = '/images/productos/manto-colombia-fiberglass.jpg', fecha_actualizacion = now() WHERE codigo IN ('MCOL-FIB-2', 'MCOL-FIB-25');
+UPDATE productos SET imagen_principal = '/images/productos/manto-ipa.jpg', fecha_actualizacion = now() WHERE codigo IN ('MIPA-25', 'MIPA-27');
+UPDATE productos SET imagen_principal = '/images/productos/manto-roofer-3000.jpg', fecha_actualizacion = now() WHERE codigo IN ('MROOF3000');
+UPDATE productos SET imagen_principal = '/images/productos/manto-roofer-3500.jpg', fecha_actualizacion = now() WHERE codigo IN ('MROOF3500');
+UPDATE productos SET imagen_principal = '/images/productos/manto-edil-atv100.jpg', fecha_actualizacion = now() WHERE codigo IN ('MEDIL-ATV100');
+UPDATE productos SET imagen_principal = '/images/productos/manto-edil-atv30.jpg', fecha_actualizacion = now() WHERE codigo IN ('MEDIL-ATV30');
+UPDATE productos SET imagen_principal = '/images/productos/manto-texsa-aluadhesivo.jpg', fecha_actualizacion = now() WHERE codigo IN ('MTEX-ALU-2');
+UPDATE productos SET imagen_principal = '/images/productos/manto-texsa-adhesivo-negro.jpg', fecha_actualizacion = now() WHERE codigo IN ('MTEX-ADH-NEGRO');
+UPDATE productos SET imagen_principal = '/images/productos/manto-gravillado-rojo.jpg', fecha_actualizacion = now() WHERE codigo IN ('MGRAV-ROJ');
+UPDATE productos SET imagen_principal = '/images/productos/manto-gravillado-verde.jpg', fecha_actualizacion = now() WHERE codigo IN ('MGRAV-VER');
+UPDATE productos SET imagen_principal = '/images/productos/manto-gravillado-gris.jpg', fecha_actualizacion = now() WHERE codigo IN ('MGRAV-GRI');
+UPDATE productos SET imagen_principal = '/images/productos/cinta-flanche-texsa.jpg', fecha_actualizacion = now() WHERE codigo IN ('CINTA-TXS-10', 'CINTA-TXS-15', 'CINTA-TXS-20', 'CINTA-TXS-33');
+UPDATE productos SET imagen_principal = '/images/productos/teja-colonial-terracota.jpg', fecha_actualizacion = now() WHERE codigo IN ('TCOL-590-TER', 'TCOL-1180-TER', 'TUC-590', 'TUC-1180');
+UPDATE productos SET imagen_principal = '/images/productos/teja-colonial-traslucida.jpg', fecha_actualizacion = now() WHERE codigo IN ('TCOL-590-TRL');
+UPDATE productos SET imagen_principal = '/images/productos/teja-trapezoidal-azul.jpg', fecha_actualizacion = now() WHERE codigo IN ('TTA-590-AZU', 'TTA-1180-AZU', 'TTA-590', 'TTA-1180');
+UPDATE productos SET imagen_principal = '/images/productos/teja-trapezoidal-roja.jpg', fecha_actualizacion = now() WHERE codigo IN ('TTA-590-ROJ', 'TTA-1180-ROJ');
+UPDATE productos SET imagen_principal = '/images/productos/teja-trapezoidal-verde.jpg', fecha_actualizacion = now() WHERE codigo IN ('TTA-590-VER', 'TTA-1180-VER');
+UPDATE productos SET imagen_principal = '/images/productos/teja-trapezoidal-blanca.jpg', fecha_actualizacion = now() WHERE codigo IN ('TTA-590-BLA', 'TTA-1180-BLA');
+UPDATE productos SET imagen_principal = '/images/productos/teja-trapezoidal-transparente.jpg', fecha_actualizacion = now() WHERE codigo IN ('TTA-590-TRP-15');
+UPDATE productos SET imagen_principal = '/images/productos/caballete-colonial-terracota.jpg', fecha_actualizacion = now() WHERE codigo IN ('CAB-COL-TER');
+UPDATE productos SET imagen_principal = '/images/productos/caballete-trapezoidal-blanco.jpg', fecha_actualizacion = now() WHERE codigo IN ('CAB-TRA-BLA');
+UPDATE productos SET imagen_principal = '/images/productos/tornillo-capuchon-colonial.jpg', fecha_actualizacion = now() WHERE codigo IN ('TOR-25');
+UPDATE productos SET imagen_principal = '/images/productos/tornillo-capuchon-cresta-alta.jpg', fecha_actualizacion = now() WHERE codigo IN ('TOR-3');
+UPDATE productos SET imagen_principal = '/images/productos/sikaflex-1a-plus-gris.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAFLEX-1A-GRIS');
+UPDATE productos SET imagen_principal = '/images/productos/sikaflex-universal.jpg', fecha_actualizacion = now() WHERE codigo IN ('SIKAFLEX-UNIV');
