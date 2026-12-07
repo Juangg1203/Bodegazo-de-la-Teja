@@ -38,7 +38,8 @@ public class MigracionesInicio implements ApplicationRunner {
             "2026-12-02-precios.sql",
             "2026-12-05-fotos-productos.sql",
             "2026-12-06-tienda-en-linea.sql",
-            "2026-12-07-fotos-ronda2.sql"
+            "2026-12-07-fotos-ronda2.sql",
+            "2026-12-07-fotos-propias.sql"
     );
 
     private final DataSource dataSource;
