@@ -93,9 +93,9 @@
       <div class="row g-5 align-items-center">
         <div class="col-md-4 text-center">
           <div class="foto-marco">
-            <img src="${pageContext.request.contextPath}/images/nosotros/placeholder-persona.svg" alt="Fundador" class="img-fluid rounded-circle border bg-white" style="max-width: 220px;">
+            <img src="${pageContext.request.contextPath}/images/nosotros/equipo.jpg" alt="Equipo de trabajo de Bodegazo de la Teja en la bodega" class="img-fluid rounded-4 shadow-sm" loading="lazy" style="max-width: 360px; width: 100%;">
           </div>
-          <p class="text-muted small mt-3 mb-0">Foto pendiente por subir</p>
+          <p class="text-muted small mt-3 mb-0">Nuestro equipo de trabajo</p>
         </div>
         <div class="col-md-8">
           <span class="eyebrow">Quiénes somos</span>
