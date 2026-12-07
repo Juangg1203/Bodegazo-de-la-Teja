@@ -124,13 +124,13 @@
                 <a href="${pageContext.request.contextPath}/pedidos/finalizar" class="btn btn-accent btn-lg w-100 mb-2 ${empty miCliente ? 'disabled' : ''}">
                   <i class="bi bi-bag-check-fill me-1"></i> Comprar
                 </a>
-                <p class="small text-muted mb-3">Te pedimos la dirección, calculamos el domicilio (o recoges en la bodega gratis) y eliges cómo pagar: en línea o en la bodega.</p>
+                <p class="small text-muted mb-3">Te pedimos la dirección, calculamos el domicilio (o recoges en la bodega gratis) y eliges cómo comprar: por Internet o por WhatsApp.</p>
 
                 <div class="border rounded p-3">
-                  <div class="fw-bold mb-1"><i class="bi bi-whatsapp text-success me-1"></i>Prefiero enviar la cotización por WhatsApp</div>
-                  <div class="small text-muted mb-2">Te atendemos por WhatsApp y pagas en la tienda o por transferencia, sin recargo.</div>
-                  <button type="submit" name="enviarWhatsapp" value="true" class="btn btn-outline-success w-100" ${empty miCliente ? 'disabled' : ''}>
-                    <i class="bi bi-whatsapp me-1"></i> Enviar por WhatsApp
+                  <div class="fw-bold mb-1"><i class="bi bi-file-earmark-pdf-fill text-accent me-1"></i>Solo quiero una cotización</div>
+                  <div class="small text-muted mb-2">Es un presupuesto en PDF para que lo revises o se lo muestres a quien necesites. No se envía a la bodega ni aparta mercancía.</div>
+                  <button type="submit" name="descargarPdf" value="true" class="btn btn-outline-accent w-100" ${empty miCliente ? 'disabled' : ''}>
+                    <i class="bi bi-download me-1"></i> Descargar cotización (PDF)
                   </button>
                 </div>
               </c:when>

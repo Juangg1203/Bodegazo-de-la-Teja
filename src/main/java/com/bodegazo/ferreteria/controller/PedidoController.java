@@ -11,6 +11,8 @@ import com.bodegazo.ferreteria.entity.PagoWompi;
 import com.bodegazo.ferreteria.entity.Pedido;
 import com.bodegazo.ferreteria.entity.Producto;
 import com.bodegazo.ferreteria.pedidos.DatosEntregaForm;
+import com.bodegazo.ferreteria.pedidos.DatosPago;
+import com.bodegazo.ferreteria.pedidos.RemisionService;
 import com.bodegazo.ferreteria.pedidos.PedidoService;
 import com.bodegazo.ferreteria.pedidos.Roles;
 import com.bodegazo.ferreteria.repository.ClienteRepository;
@@ -22,6 +24,9 @@ import com.bodegazo.ferreteria.service.PagoWompiService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -52,11 +57,16 @@ public class PedidoController {
     private final PagoWompiRepository pagoWompiRepository;
     private final WompiProperties wompi;
     private final ConfigDomicilio configDomicilio;
+    private final DatosPago datosPago;
+    private final RemisionService remisionService;
 
     public PedidoController(PedidoService pedidoService, PagoWompiService pagoWompiService,
                             ClienteRepository clienteRepository, ProductoRepository productoRepository,
                             DireccionEntregaRepository direccionRepository, PagoWompiRepository pagoWompiRepository,
-                            WompiProperties wompi, ConfigDomicilio configDomicilio) {
+                            WompiProperties wompi, ConfigDomicilio configDomicilio,
+                            DatosPago datosPago, RemisionService remisionService) {
+        this.datosPago = datosPago;
+        this.remisionService = remisionService;
         this.pedidoService = pedidoService;
         this.pagoWompiService = pagoWompiService;
         this.clienteRepository = clienteRepository;
@@ -141,6 +151,7 @@ public class PedidoController {
         model.addAttribute("renglonesEnLinea", enLinea);
         model.addAttribute("totalEnLinea", PedidoService.sumar(enLinea));
         model.addAttribute("pagoEnLineaDisponible", wompi.isConfigurado());
+        model.addAttribute("cuentasPago", datosPago.cuentas());
         model.addAttribute("faltantes", pedidoService.faltantes(carrito));
         return "pages/pedido-resumen";
     }
@@ -173,7 +184,9 @@ public class PedidoController {
         }
         ra.addFlashAttribute("mensaje", Pedido.DOMI_PENDIENTE.equals(p.getEstadoDomicilio())
                 ? "Enviamos tu solicitud. La bodega revisará la dirección y los materiales para confirmar el costo del domicilio."
-                : "¡Listo! Tu pedido " + p.getNumero() + " quedó registrado.");
+                : Pedido.METODO_BODEGA.equals(p.getMetodoPago())
+                    ? "¡Listo! Tu pedido " + p.getNumero() + " quedó registrado. Último paso: envía la remisión a la bodega por WhatsApp."
+                    : "¡Listo! Tu pedido " + p.getNumero() + " quedó registrado.");
         return "redirect:/pedidos/" + p.getId();
     }
 
@@ -193,7 +206,8 @@ public class PedidoController {
     }
 
     @GetMapping("/pedidos/{id}")
-    public String detalle(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario, Model model) {
+    public String detalle(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario, Model model,
+                          HttpServletRequest request) {
         if (Roles.esPersonal(usuario)) {
             return "redirect:/administracion/pedidos/" + id;
         }
@@ -208,7 +222,38 @@ public class PedidoController {
         model.addAttribute("pasos", pasosLineaTiempo(p));
         pedidoService.entregaActual(id).ifPresent(e -> model.addAttribute("entrega", e));
         model.addAttribute("pagos", pagoWompiRepository.findByPedidoIdOrderByFechaCreacionDesc(id));
+        String urlRemision = urlBase(request) + "/remision/" + id + "/" + datosPago.firmaRemision(id);
+        model.addAttribute("cuentasPago", datosPago.cuentas());
+        model.addAttribute("whatsappRemision", datosPago.enlaceRemision(p, urlRemision));
+        model.addAttribute("textoRemision", datosPago.textoRemision(p, null));
+        model.addAttribute("whatsappNumero", datosPago.numeroVisible());
         return "pages/pedido-detalle";
+    }
+
+    /** Enlace de la remisión que viaja por WhatsApp: público, pero solo con la firma correcta. */
+    @GetMapping("/remision/{id}/{firma}")
+    public ResponseEntity<byte[]> remisionCompartida(@PathVariable Long id, @PathVariable String firma) {
+        if (!datosPago.firmaValida(id, firma)) {
+            return ResponseEntity.notFound().build();
+        }
+        Pedido p = pedidoService.detalle(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=remision-" + p.getNumero() + ".pdf")
+                .body(remisionService.pdf(id));
+    }
+
+    /** Remisión del pedido en PDF: la descarga el cliente dueño del pedido o el personal de la bodega. */
+    @GetMapping("/pedidos/{id}/remision.pdf")
+    public ResponseEntity<byte[]> remision(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario) {
+        if (!Roles.esPersonal(usuario)) {
+            verificar(id, usuario);
+        }
+        Pedido p = pedidoService.detalle(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=remision-" + p.getNumero() + ".pdf")
+                .body(remisionService.pdf(id));
     }
 
     @PostMapping("/pedidos/{id}/aceptar-domicilio")
@@ -232,7 +277,7 @@ public class PedidoController {
                                 RedirectAttributes ra) {
         verificar(id, usuario);
         return ejecutar(id, ra, () -> pedidoService.elegirPagoEnBodega(id, usuario.getId()),
-                "Perfecto: pagarás directamente en la bodega. Cuando pagues, lo registramos y empezamos a preparar tu pedido.");
+                "Perfecto: compras por WhatsApp. Envía la remisión a la bodega y paga por Nequi, consignación o en la bodega.");
     }
 
     @PostMapping("/pedidos/{id}/cancelar")

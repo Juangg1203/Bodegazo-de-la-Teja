@@ -77,12 +77,86 @@ public class PdfGeneratorUtil {
             doc.add(tabla);
 
             agregarTotales(doc, cotizacion.getSubtotal(), cotizacion.getImpuesto(), cotizacion.getTotal());
-            agregarPie(doc, "Esta cotización tiene una validez limitada — consulta la fecha indicada arriba. Precios sujetos a disponibilidad de inventario.");
+            agregarPie(doc, "Esta cotización es solo un presupuesto: no es un pedido ni aparta mercancía. Tiene una validez limitada — consulta la fecha indicada arriba. Precios sujetos a disponibilidad de inventario.");
 
             doc.close();
             return salida.toByteArray();
         } catch (IOException e) {
             throw new RuntimeException("No se pudo generar el PDF de la cotización", e);
+        }
+    }
+
+    // ==================== REMISIÓN DE PEDIDO ====================
+
+    public record RenglonRemision(String producto, String codigo, BigDecimal cantidad,
+                                  BigDecimal precioUnitario, BigDecimal subtotal) {}
+
+    /** Datos de la remisión. domicilioTexto reemplaza el valor del domicilio cuando no es un número ("Sin costo", "Por confirmar"). */
+    public record Remision(String titulo, String fecha, String cliente, String documento, String celular,
+                           String entrega, String indicaciones, String metodoPago, String estadoPago,
+                           List<RenglonRemision> renglones, BigDecimal subtotal, BigDecimal domicilio,
+                           String domicilioTexto, BigDecimal total, List<String> cuentas) {}
+
+    public byte[] generarRemisionPdf(Remision r) {
+        try (ByteArrayOutputStream salida = new ByteArrayOutputStream()) {
+            PdfDocument pdfDoc = new PdfDocument(new PdfWriter(salida));
+            Document doc = new Document(pdfDoc, PageSize.A4);
+            doc.setMargins(30, 36, 30, 36);
+
+            agregarEncabezado(doc, r.titulo());
+
+            Table datos = new Table(UnitValue.createPercentArray(new float[]{1, 1}))
+                    .useAllAvailableWidth().setMarginTop(10).setMarginBottom(6);
+            datos.addCell(celdaSinBorde("Cliente: " + valorOVacio(r.cliente()), false));
+            datos.addCell(celdaSinBorde("Documento: " + valorOVacio(r.documento()), false));
+            datos.addCell(celdaSinBorde("Celular: " + valorOVacio(r.celular()), false));
+            datos.addCell(celdaSinBorde("Fecha: " + valorOVacio(r.fecha()), false));
+            datos.addCell(celdaSinBorde("Forma de pago: " + valorOVacio(r.metodoPago()), false));
+            datos.addCell(celdaSinBorde("Estado del pago: " + valorOVacio(r.estadoPago()), false));
+            doc.add(datos);
+            doc.add(new Paragraph("Entrega: " + valorOVacio(r.entrega())).setFontSize(10).setMarginBottom(0));
+            if (r.indicaciones() != null && !r.indicaciones().isBlank()) {
+                doc.add(new Paragraph("Indicaciones: " + r.indicaciones()).setFontSize(9).setFontColor(ColorConstants.GRAY));
+            }
+
+            Table tabla = new Table(UnitValue.createPercentArray(new float[]{4, 1, 1.3f, 1.3f}))
+                    .useAllAvailableWidth().setMarginTop(10);
+            agregarEncabezadoTabla(tabla, "Producto", "Cant.", "Precio unit.", "Subtotal");
+            int fila = 0;
+            for (RenglonRemision it : r.renglones()) {
+                boolean par = fila++ % 2 == 0;
+                String nombre = it.producto() + (it.codigo() == null ? "" : " (" + it.codigo() + ")");
+                tabla.addCell(celdaCuerpoFila(nombre, TextAlignment.LEFT, par));
+                tabla.addCell(celdaCuerpoFila(it.cantidad().stripTrailingZeros().toPlainString(), TextAlignment.CENTER, par));
+                tabla.addCell(celdaCuerpoFila(MONEDA.format(it.precioUnitario()), TextAlignment.RIGHT, par));
+                tabla.addCell(celdaCuerpoFila(MONEDA.format(it.subtotal()), TextAlignment.RIGHT, par));
+            }
+            doc.add(tabla);
+
+            Table totales = new Table(UnitValue.createPercentArray(new float[]{3, 1}))
+                    .useAllAvailableWidth().setMarginTop(10);
+            totales.addCell(celdaSinBorde("Productos", false).setTextAlignment(TextAlignment.RIGHT));
+            totales.addCell(celdaSinBorde(MONEDA.format(r.subtotal()), false).setTextAlignment(TextAlignment.RIGHT));
+            totales.addCell(celdaSinBorde("Domicilio", false).setTextAlignment(TextAlignment.RIGHT));
+            totales.addCell(celdaSinBorde(r.domicilioTexto() != null ? r.domicilioTexto()
+                    : MONEDA.format(r.domicilio() == null ? BigDecimal.ZERO : r.domicilio()), false).setTextAlignment(TextAlignment.RIGHT));
+            totales.addCell(celdaSinBorde("TOTAL", true).setTextAlignment(TextAlignment.RIGHT).setFontColor(COLOR_NARANJA));
+            totales.addCell(celdaSinBorde(MONEDA.format(r.total()), true).setTextAlignment(TextAlignment.RIGHT).setFontColor(COLOR_NARANJA));
+            doc.add(totales);
+            doc.add(new Paragraph("IVA incluido").setFontSize(8).setFontColor(ColorConstants.GRAY).setTextAlignment(TextAlignment.RIGHT));
+
+            if (r.cuentas() != null && !r.cuentas().isEmpty()) {
+                doc.add(new Paragraph("Cuentas para pagar").setBold().setFontSize(11).setMarginTop(12).setMarginBottom(2));
+                for (String cuenta : r.cuentas()) {
+                    doc.add(new Paragraph("• " + cuenta).setFontSize(10).setMarginBottom(0));
+                }
+            }
+            agregarPie(doc, "Remisión del pedido. El pedido se prepara cuando la bodega confirma el pago. Envía el comprobante por WhatsApp.");
+
+            doc.close();
+            return salida.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("No se pudo generar el PDF de la remisión", e);
         }
     }
 

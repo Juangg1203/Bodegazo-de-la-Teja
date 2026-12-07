@@ -2428,3 +2428,7 @@ main { animation: bz-pagina 400ms ease both; }
 .tabla-pedidos td, .tabla-pedidos th { font-size: .9rem; }
 .tabla-pedidos .productos-lista { font-size: .82rem; color: var(--bz-piedra); max-width: 260px; }
 .filtros-pedidos .form-control, .filtros-pedidos .form-select { font-size: .9rem; }
+
+/* Cuentas para pagar (compra por WhatsApp) */
+.cuentas-pago { background: #f3faf5; border: 1px dashed #9fd3b0; border-radius: .75rem; padding: .6rem .8rem; }
+.cuentas-pago div + div { margin-top: .15rem; }

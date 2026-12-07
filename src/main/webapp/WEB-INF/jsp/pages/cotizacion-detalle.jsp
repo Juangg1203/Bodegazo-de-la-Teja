@@ -116,34 +116,14 @@
           <p class="text-muted small text-end mb-0">IVA incluido</p>
         </div>
 
-        <c:if test="${puedePagarEnLinea}">
+        <c:if test="${!esPersonal && cotizacion.estado == 'PENDIENTE' && empty pedidoAsociadoId}">
           <div class="card card-bodegazo p-4 mb-3">
-            <h6 class="fw-bold mb-2"><i class="bi bi-credit-card-fill text-accent me-2"></i>Pagar en línea</h6>
-            <p class="text-muted small">Tarjeta, PSE, Nequi o Bancolombia. Los precios en línea incluyen el costo de la pasarela de pago.</p>
-            <div class="small mb-3">
-              <c:forEach var="item" items="${cotizacion.items}">
-                <div class="d-flex justify-content-between">
-                  <span class="text-truncate me-2"><c:out value="${item.cantidad}"/> × <c:out value="${item.nombreProducto}"/></span>
-                  <span><fmt:formatNumber value="${item.subtotalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
-                </div>
-              </c:forEach>
-              <div class="d-flex justify-content-between fw-bold mt-1"><span>Total en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-            </div>
-            <form action="${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/pagar-wompi" method="post">
+            <h6 class="fw-bold mb-2"><i class="bi bi-bag-check-fill text-accent me-2"></i>¿Quieres comprar estos productos?</h6>
+            <p class="text-muted small">Esta cotización es solo un presupuesto: puedes descargarla y mostrarla a quien necesites. Si decides comprar, eliges entrega y compras por Internet o por WhatsApp.</p>
+            <form action="${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/comprar" method="post">
               <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-              <button type="submit" class="btn btn-accent btn-lg w-100">
-                <i class="bi bi-lock-fill me-1"></i> Pagar con Wompi
-              </button>
+              <button type="submit" class="btn btn-accent w-100"><i class="bi bi-cart-check-fill me-1"></i> Comprar esta cotización</button>
             </form>
-          </div>
-        </c:if>
-        <c:if test="${!esPersonal && cotizacion.estado == 'PENDIENTE'}">
-          <div class="card card-bodegazo p-4 mb-3">
-            <h6 class="fw-bold mb-2"><i class="bi bi-whatsapp text-success me-2"></i>Enviar por WhatsApp</h6>
-            <p class="text-muted small">Te atendemos por WhatsApp y pagas en la tienda o por transferencia, sin recargo: <strong><fmt:formatNumber value="${cotizacion.total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></strong>.</p>
-            <a href="<c:out value='${whatsappUrl}'/>" target="_blank" rel="noopener" class="btn btn-success w-100">
-              <i class="bi bi-whatsapp me-1"></i> Enviar cotización por WhatsApp
-            </a>
           </div>
         </c:if>
       </div>
@@ -153,3 +133,13 @@
 
 <jsp:include page="/WEB-INF/jsp/fragments/footer.jsp"/>
 <jsp:include page="/WEB-INF/jsp/fragments/scripts.jsp"/>
+<c:if test="${descargarPdf}">
+<script>
+  (function () {
+    var a = document.createElement('a');
+    a.href = '${pageContext.request.contextPath}/cotizaciones/${cotizacion.id}/pdf';
+    a.download = 'cotizacion-${cotizacion.id}.pdf';
+    document.body.appendChild(a); a.click(); a.remove();
+  })();
+</script>
+</c:if>

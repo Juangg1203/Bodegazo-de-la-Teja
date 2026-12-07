@@ -52,6 +52,8 @@ public class CotizacionController {
     private final WhatsappCotizacion whatsappCotizacion;
     @org.springframework.beans.factory.annotation.Autowired
     private com.bodegazo.ferreteria.repository.PedidoRepository pedidoRepository;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bodegazo.ferreteria.repository.ProductoRepository productoRepository;
 
     public CotizacionController(CotizacionService cotizacionService, ClienteRepository clienteRepository,
                                  PdfGeneratorUtil pdfGeneratorUtil, WompiProperties wompiProperties,
@@ -118,7 +120,6 @@ public class CotizacionController {
             totalEnLinea = totalEnLinea.add(item.getSubtotalEnLinea());
         }
         model.addAttribute("totalEnLinea", totalEnLinea);
-        model.addAttribute("whatsappUrl", whatsappCotizacion.enlace(detalle));
         pedidoRepository.findByCotizacionId(id).ifPresent(p -> {
             model.addAttribute("pedidoAsociadoId", p.getId());
             model.addAttribute("pedidoAsociadoNumero", p.getNumero());
@@ -140,11 +141,36 @@ public class CotizacionController {
                 .body(pdf);
     }
 
+    /**
+     * "Comprar esta cotización": pasa los productos del presupuesto al carrito
+     * y lleva al cliente a finalizar la compra (por Internet o por WhatsApp).
+     */
+    @PostMapping("/cotizaciones/{id}/comprar")
+    public String comprar(@PathVariable Long id, @AuthenticationPrincipal CustomUserPrincipal usuario,
+                          HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        verificarAcceso(id, usuario);
+        if (esPersonal(usuario) || !cotizacionService.esDelUsuario(id, usuario.getId())) {
+            return "redirect:/cotizaciones/" + id;
+        }
+        List<ItemCarritoDTO> carrito = new java.util.ArrayList<>();
+        for (ItemDetalleDTO item : cotizacionService.obtenerDetalle(id).getItems()) {
+            productoRepository.findByCodigo(item.getCodigoProducto()).ifPresent(prod ->
+                    carrito.add(new ItemCarritoDTO(prod.getId(), prod.getNombre(), prod.getCodigo(),
+                            item.getPrecioUnitario(), item.getCantidad())));
+        }
+        if (carrito.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Los productos de esta cotización ya no están disponibles.");
+            return "redirect:/cotizaciones/" + id;
+        }
+        request.getSession().setAttribute(SESSION_KEY, carrito);
+        return "redirect:/pedidos/finalizar";
+    }
+
     @PostMapping("/cotizaciones/confirmar")
     @SuppressWarnings("unchecked")
     public String confirmar(@RequestParam(required = false) Long clienteId,
                              @RequestParam(defaultValue = "false") boolean pagarAhora,
-                             @RequestParam(defaultValue = "false") boolean enviarWhatsapp,
+                             @RequestParam(defaultValue = "false") boolean descargarPdf,
                              @AuthenticationPrincipal CustomUserPrincipal usuario,
                              HttpServletRequest request,
                              RedirectAttributes redirectAttributes) {
@@ -179,9 +205,12 @@ public class CotizacionController {
         if (pagarAhora && !esPersonal(usuario) && wompiProperties.isConfigurado()) {
             return "forward:/cotizaciones/" + id + "/pagar-wompi";
         }
-        // "Enviar por WhatsApp": la cotización le llega a la tienda y se paga allá, sin comisión.
-        if (enviarWhatsapp) {
-            return "redirect:" + whatsappCotizacion.enlace(cotizacionService.obtenerDetalle(id));
+        // "Solo quiero una cotización": es un presupuesto que el cliente descarga;
+        // no se le envía a la bodega (lo que se envía es la remisión de un pedido).
+        if (descargarPdf) {
+            redirectAttributes.addFlashAttribute("mensaje", "Tu cotización #" + id + " está lista. Se está descargando el PDF.");
+            redirectAttributes.addFlashAttribute("descargarPdf", true);
+            return "redirect:/cotizaciones/" + id;
         }
         redirectAttributes.addFlashAttribute("mensaje", "Cotización #" + id + " creada correctamente.");
         return "redirect:/cotizaciones/" + id;

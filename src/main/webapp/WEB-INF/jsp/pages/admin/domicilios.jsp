@@ -33,6 +33,20 @@
     </div>
 
     <%-- ================= Reglas generales ================= --%>
+    <div class="card card-bodegazo p-4 mb-4" id="cuentas">
+      <h5 class="fw-bold mb-1"><i class="bi bi-bank text-accent me-2"></i>Cuentas para pagar (compras por WhatsApp)</h5>
+      <p class="small text-muted mb-3">Lo que escribas aquí lo ve el cliente al comprar por WhatsApp y sale en la remisión. Una cuenta por casilla, por ejemplo: <em>Nequi 300 000 0000 a nombre de …</em> o <em>Bancolombia ahorros 000-000000-00 a nombre de …</em>. Deja vacías las que no uses.</p>
+      <form action="${pageContext.request.contextPath}/administracion/domicilios/cuentas" method="post">
+        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+        <div class="row g-2">
+          <c:forEach var="cta" items="${cuentasPago}" varStatus="st">
+            <div class="col-md-6"><input type="text" name="cuenta" class="form-control" maxlength="250" value="<c:out value='${cta}'/>" placeholder="Cuenta ${st.index + 1}"></div>
+          </c:forEach>
+        </div>
+        <button class="btn btn-accent mt-3"><i class="bi bi-save me-1"></i>Guardar cuentas</button>
+      </form>
+    </div>
+
     <div class="card card-bodegazo p-4 mb-4" id="general">
       <h5 class="fw-bold mb-3"><i class="bi bi-gear-fill text-accent me-2"></i>Reglas generales</h5>
       <form action="${ctx}/administracion/domicilios/general" method="post">

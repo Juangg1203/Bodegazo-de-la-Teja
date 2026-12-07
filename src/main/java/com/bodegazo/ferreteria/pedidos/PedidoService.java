@@ -210,7 +210,7 @@ public class PedidoService {
                     "Motivo: " + domi.getMotivosTexto());
         } else if (p.getMetodoPago() != null) {
             cambiar(p, Pedido.PAGO_PENDIENTE, usuario, Pedido.METODO_BODEGA.equals(p.getMetodoPago())
-                    ? "El cliente pagará en la bodega." : "El cliente eligió pagar en línea con Wompi.");
+                    ? "El cliente compra por WhatsApp: envía la remisión y paga por Nequi, consignación o en la bodega." : "El cliente compra por Internet y paga en línea con Wompi.");
         }
         return p;
     }
@@ -423,9 +423,9 @@ public class PedidoService {
             throw new IllegalStateException("Este pedido no está pendiente de pago.");
         }
         p.setMetodoPago(Pedido.METODO_BODEGA);
-        cambiar(p, Pedido.PAGO_PENDIENTE, usuarioRepository.getReferenceById(usuarioId), "El cliente pagará en la bodega.");
-        notificaciones.alPersonal(p, "PAGO_EN_BODEGA", p.getNumero() + " pagará en la bodega",
-                "Registra el pago cuando el cliente pague: " + pesos(p.getTotal()));
+        cambiar(p, Pedido.PAGO_PENDIENTE, usuarioRepository.getReferenceById(usuarioId), "El cliente compra por WhatsApp (Nequi, consignación o en la bodega).");
+        notificaciones.alPersonal(p, "PAGO_EN_BODEGA", p.getNumero() + " compra por WhatsApp",
+                "Llegará la remisión por WhatsApp. Registra el pago cuando confirmes el comprobante o el cliente pague: " + pesos(p.getTotal()));
     }
 
     /**

@@ -126,29 +126,42 @@
                 <p class="small text-muted mt-2 mb-0">Todavía no pagas nada. Cuando la bodega confirme el valor del domicilio, te avisamos en <strong>Mis pedidos</strong> para que lo aceptes y elijas cómo pagar.</p>
               </c:when>
               <c:otherwise>
-                <p class="fw-semibold mb-2">¿Cómo quieres pagar?</p>
-                <c:if test="${pagoEnLineaDisponible}">
-                  <div class="border rounded-4 p-3 mb-3 bg-white">
-                    <div class="fw-bold mb-1"><i class="bi bi-credit-card-fill text-accent me-1"></i>Pagar en línea ahora</div>
-                    <div class="small text-muted mb-2">Tarjeta, PSE, Nequi o Bancolombia, en la página segura de Wompi. Los precios en línea incluyen el costo de la pasarela de pago.</div>
-                    <c:forEach var="r" items="${renglonesEnLinea}">
-                      <div class="d-flex justify-content-between small">
-                        <span class="text-truncate me-2"><fmt:formatNumber value="${r.cantidad}" maxFractionDigits="2"/> × <c:out value="${r.nombre}"/></span>
-                        <span><fmt:formatNumber value="${r.subtotal}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
-                      </div>
-                    </c:forEach>
-                    <div class="d-flex justify-content-between fw-bold mt-1 mb-2"><span>Total en línea</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-                    <button type="submit" name="metodo" value="WOMPI" class="btn btn-accent w-100" ${not empty faltantes ? 'disabled' : ''}>
-                      <i class="bi bi-lock-fill me-1"></i> Pagar en línea con Wompi
-                    </button>
-                  </div>
-                </c:if>
+                <p class="fw-semibold mb-2">¿Cómo quieres comprar?</p>
+                <div class="border rounded-4 p-3 mb-3 bg-white">
+                  <div class="fw-bold mb-1"><i class="bi bi-globe2 text-accent me-1"></i>Comprar por Internet</div>
+                  <div class="small text-muted mb-2">Pagas aquí mismo con tarjeta, PSE, Nequi o Bancolombia (página segura de Wompi) y sigues tu pedido en <strong>Mis pedidos</strong>: preparación, ruta de entrega, en camino y entregado.</div>
+                  <c:choose>
+                    <c:when test="${pagoEnLineaDisponible}">
+                      <c:forEach var="r" items="${renglonesEnLinea}">
+                        <div class="d-flex justify-content-between small">
+                          <span class="text-truncate me-2"><fmt:formatNumber value="${r.cantidad}" maxFractionDigits="2"/> × <c:out value="${r.nombre}"/></span>
+                          <span><fmt:formatNumber value="${r.subtotal}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span>
+                        </div>
+                      </c:forEach>
+                      <div class="small text-muted mt-1">Los precios por Internet incluyen el costo de la pasarela de pago.</div>
+                      <div class="d-flex justify-content-between fw-bold mt-1 mb-2"><span>Total por Internet</span><span><fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
+                      <button type="submit" name="metodo" value="WOMPI" class="btn btn-accent w-100" ${not empty faltantes ? 'disabled' : ''}>
+                        <i class="bi bi-lock-fill me-1"></i> Comprar y pagar por Internet
+                      </button>
+                    </c:when>
+                    <c:otherwise>
+                      <button type="button" class="btn btn-accent w-100" disabled><i class="bi bi-clock me-1"></i> Disponible muy pronto</button>
+                      <div class="small text-muted mt-1">El pago por Internet se activa cuando la bodega termine de conectar la pasarela de pago. Mientras tanto, compra por WhatsApp.</div>
+                    </c:otherwise>
+                  </c:choose>
+                </div>
                 <div class="border rounded-4 p-3 bg-white">
-                  <div class="fw-bold mb-1"><i class="bi bi-shop text-accent me-1"></i>Pagar directamente en la bodega</div>
-                  <div class="small text-muted mb-2">Sin recargo. Apartamos tu pedido y lo preparamos cuando registremos tu pago.</div>
+                  <div class="fw-bold mb-1"><i class="bi bi-whatsapp text-success me-1"></i>Comprar por WhatsApp</div>
+                  <div class="small text-muted mb-2">Sin recargo. Te generamos la <strong>remisión</strong> de tu pedido para enviarla a la bodega por WhatsApp, y pagas por Nequi, consignación o en la bodega. También puedes seguir tu pedido en <strong>Mis pedidos</strong>.</div>
+                  <c:if test="${not empty cuentasPago}">
+                    <div class="cuentas-pago small mb-2">
+                      <div class="fw-semibold mb-1">Cuentas para pagar:</div>
+                      <c:forEach var="cta" items="${cuentasPago}"><div><i class="bi bi-bank me-1 text-accent"></i><c:out value="${cta}"/></div></c:forEach>
+                    </div>
+                  </c:if>
                   <div class="d-flex justify-content-between fw-bold mb-2"><span>Total</span><span><fmt:formatNumber value="${total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></span></div>
-                  <button type="submit" name="metodo" value="BODEGA" class="btn btn-outline-accent w-100" ${not empty faltantes ? 'disabled' : ''}>
-                    <i class="bi bi-check2-circle me-1"></i> Confirmar y pagar en la bodega
+                  <button type="submit" name="metodo" value="BODEGA" class="btn btn-success w-100" ${not empty faltantes ? 'disabled' : ''}>
+                    <i class="bi bi-whatsapp me-1"></i> Confirmar y enviar remisión por WhatsApp
                   </button>
                 </div>
               </c:otherwise>

@@ -177,8 +177,8 @@ public class Pedido {
     public String getEstadoDomicilioTexto() { return NOMBRE_ESTADO_DOMICILIO.getOrDefault(estadoDomicilio, estadoDomicilio); }
 
     public String getMetodoPagoTexto() {
-        if (METODO_WOMPI.equals(metodoPago)) return "En línea (Wompi)";
-        if (METODO_BODEGA.equals(metodoPago)) return "En la bodega";
+        if (METODO_WOMPI.equals(metodoPago)) return "Por Internet (Wompi)";
+        if (METODO_BODEGA.equals(metodoPago)) return "Por WhatsApp (Nequi, consignación o en la bodega)";
         return "Sin elegir";
     }
 

@@ -106,6 +106,9 @@ public class SecurityConfig {
                 // Wompi avisa aquí el resultado de los pagos; no trae sesión,
                 // su autenticidad se verifica con el checksum del evento.
                 .requestMatchers(HttpMethod.POST, "/pagos/wompi/eventos").permitAll()
+                // Remisión compartida por WhatsApp: el enlace lleva una firma
+                // imposible de adivinar, así la bodega la abre sin iniciar sesión.
+                .requestMatchers(HttpMethod.GET, "/remision/*/*").permitAll()
                 .requestMatchers("/dashboard/**").authenticated()
                 .requestMatchers("/perfil/**").authenticated()
                 .requestMatchers("/calculadora-mantos", "/calculadora-tejas", "/calculadora-tejas/pdf")

@@ -13,7 +13,8 @@
         <h1 class="fw-bold mb-1"><c:out value="${pedido.numero}"/></h1>
         <div class="text-muted small"><c:out value="${pedido.fechaTexto}"/> · Cotización #<c:out value="${pedido.cotizacion.id}"/><c:if test="${not empty pedido.ventaId}"> · <a href="${pageContext.request.contextPath}/ventas/${pedido.ventaId}">Venta #<c:out value="${pedido.ventaId}"/></a></c:if></div>
       </div>
-      <div class="d-flex gap-2 align-items-center">
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <a href="${pageContext.request.contextPath}/pedidos/${pedido.id}/remision.pdf" class="btn btn-sm btn-outline-accent"><i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Remisión PDF</a>
         <span class="badge-estado p-${pedido.estadoPago} fs-6">Pago: <c:out value="${pedido.estadoPagoTexto}"/></span>
         <span class="badge-estado e-${pedido.estado} fs-6"><c:out value="${pedido.estadoTexto}"/></span>
       </div>

@@ -14,7 +14,12 @@
         <h1 class="fw-bold mt-2 mb-0"><c:out value="${pedido.numero}"/></h1>
         <div class="text-muted small">Comprado el <c:out value="${pedido.fechaTexto}"/></div>
       </div>
-      <span class="badge-estado e-${pedido.estado} fs-6"><c:out value="${pedido.estadoTexto}"/></span>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <c:if test="${!pedido.cancelado}">
+          <a href="${pageContext.request.contextPath}/pedidos/${pedido.id}/remision.pdf" class="btn btn-sm btn-outline-accent"><i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Descargar remisión</a>
+        </c:if>
+        <span class="badge-estado e-${pedido.estado} fs-6"><c:out value="${pedido.estadoTexto}"/></span>
+      </div>
     </div>
 
     <c:if test="${not empty mensaje}">
@@ -88,32 +93,72 @@
           </div>
         </c:if>
         <c:if test="${pedido.pagable}">
-          <div class="card card-bodegazo p-4 mb-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 text-accent me-2"></i>Pago pendiente</h5>
-            <c:if test="${pedido.metodoPago == 'BODEGA'}">
-              <p class="small mb-3">Elegiste pagar en la bodega. Cuando pagues, registramos el pago y empezamos a preparar tu pedido. Si prefieres, puedes pagar en línea.</p>
-            </c:if>
-            <div class="row g-3">
-              <c:if test="${pagoEnLineaDisponible}">
-                <div class="col-md-6">
+          <c:choose>
+            <c:when test="${pedido.metodoPago == 'BODEGA'}">
+              <div class="card card-bodegazo p-4 mb-4 border-2" id="enviar-remision" style="border-color: #1f9d55 !important;">
+                <h5 class="fw-bold mb-2"><i class="bi bi-whatsapp text-success me-2"></i>Envía tu remisión por WhatsApp</h5>
+                <p class="small mb-3">Compraste por WhatsApp. Envía la remisión a la bodega y paga <strong><fmt:formatNumber value="${pedido.total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></strong> por Nequi, consignación o directamente en la bodega. Cuando confirmemos el pago empezamos a preparar tu pedido.</p>
+                <c:if test="${not empty cuentasPago}">
+                  <div class="cuentas-pago small mb-3">
+                    <div class="fw-semibold mb-1">Cuentas para pagar:</div>
+                    <c:forEach var="cta" items="${cuentasPago}"><div><i class="bi bi-bank me-1 text-accent"></i><c:out value="${cta}"/></div></c:forEach>
+                  </div>
+                </c:if>
+                <c:if test="${empty cuentasPago}">
+                  <p class="small text-muted mb-3">La bodega te responderá por WhatsApp con el Nequi o la cuenta para consignar.</p>
+                </c:if>
+                <div class="d-grid gap-2">
+                  <a href="<c:out value='${whatsappRemision}'/>" target="_blank" rel="noopener" class="btn btn-success btn-lg"
+                     data-remision-wa data-pdf="${pageContext.request.contextPath}/pedidos/${pedido.id}/remision.pdf" data-nombre="remision-${pedido.numero}.pdf">
+                    <i class="bi bi-whatsapp me-1"></i> Descargar y enviar remisión por WhatsApp
+                  </a>
+                  <button type="button" class="btn btn-outline-success d-none" data-remision-compartir
+                          data-pdf="${pageContext.request.contextPath}/pedidos/${pedido.id}/remision.pdf" data-nombre="remision-${pedido.numero}.pdf"
+                          data-texto="<c:out value='${textoRemision}'/>">
+                    <i class="bi bi-paperclip me-1"></i> Adjuntar el PDF en WhatsApp (celular)
+                  </button>
+                </div>
+                <div class="small text-muted mt-2">Se abre el chat de la bodega (<c:out value="${whatsappNumero}"/>) con tu pedido y el enlace de la remisión; el PDF también queda en tus descargas. Después envía el comprobante de pago por el mismo chat.</div>
+                <c:if test="${pagoEnLineaDisponible}">
+                  <hr>
                   <form action="${pageContext.request.contextPath}/pedidos/${pedido.id}/pagar-wompi" method="post">
                     <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                    <button class="btn btn-accent w-100"><i class="bi bi-lock-fill me-1"></i>Pagar en línea · <fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></button>
+                    <button class="btn btn-outline-accent w-100"><i class="bi bi-globe2 me-1"></i>Prefiero comprar por Internet · <fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></button>
                   </form>
-                  <div class="small text-muted mt-1">Incluye el costo de la pasarela de pago.</div>
+                </c:if>
+              </div>
+            </c:when>
+            <c:otherwise>
+              <div class="card card-bodegazo p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-wallet2 text-accent me-2"></i>¿Cómo quieres comprar?</h5>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="fw-bold mb-1"><i class="bi bi-globe2 text-accent me-1"></i>Por Internet</div>
+                    <c:choose>
+                      <c:when test="${pagoEnLineaDisponible}">
+                        <form action="${pageContext.request.contextPath}/pedidos/${pedido.id}/pagar-wompi" method="post">
+                          <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                          <button class="btn btn-accent w-100"><i class="bi bi-lock-fill me-1"></i>Pagar en línea · <fmt:formatNumber value="${totalEnLinea}" type="currency" currencySymbol="$" maxFractionDigits="0"/></button>
+                        </form>
+                        <div class="small text-muted mt-1">Incluye el costo de la pasarela de pago. Sigues tu pedido aquí mismo.</div>
+                      </c:when>
+                      <c:otherwise>
+                        <button type="button" class="btn btn-accent w-100" disabled><i class="bi bi-clock me-1"></i>Disponible muy pronto</button>
+                      </c:otherwise>
+                    </c:choose>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="fw-bold mb-1"><i class="bi bi-whatsapp text-success me-1"></i>Por WhatsApp</div>
+                    <form action="${pageContext.request.contextPath}/pedidos/${pedido.id}/pagar-bodega" method="post">
+                      <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                      <button class="btn btn-success w-100"><i class="bi bi-whatsapp me-1"></i>Comprar por WhatsApp · <fmt:formatNumber value="${pedido.total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></button>
+                    </form>
+                    <div class="small text-muted mt-1">Sin recargo. Nequi, consignación o en la bodega.</div>
+                  </div>
                 </div>
-              </c:if>
-              <c:if test="${pedido.metodoPago != 'BODEGA'}">
-                <div class="col-md-6">
-                  <form action="${pageContext.request.contextPath}/pedidos/${pedido.id}/pagar-bodega" method="post">
-                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                    <button class="btn btn-outline-accent w-100"><i class="bi bi-shop me-1"></i>Pagar en la bodega · <fmt:formatNumber value="${pedido.total}" type="currency" currencySymbol="$" maxFractionDigits="0"/></button>
-                  </form>
-                  <div class="small text-muted mt-1">Sin recargo.</div>
-                </div>
-              </c:if>
-            </div>
-          </div>
+              </div>
+            </c:otherwise>
+          </c:choose>
         </c:if>
 
         <div class="card card-bodegazo p-0 overflow-hidden mb-4">
@@ -192,3 +237,4 @@
 
 <jsp:include page="/WEB-INF/jsp/fragments/footer.jsp"/>
 <jsp:include page="/WEB-INF/jsp/fragments/scripts.jsp"/>
+<script src="${pageContext.request.contextPath}/js/remision.js"></script>

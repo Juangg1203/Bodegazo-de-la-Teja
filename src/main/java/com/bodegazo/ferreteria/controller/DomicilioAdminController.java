@@ -46,6 +46,8 @@ public class DomicilioAdminController {
     private final ConductorRepository conductorRepository;
     private final ProductoRepository productoRepository;
     private final ProductoLogisticaRepository logisticaRepository;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.bodegazo.ferreteria.pedidos.DatosPago datosPago;
 
     public DomicilioAdminController(ConfigDomicilio config, ZonaDomicilioRepository zonaRepository,
                                     VehiculoRepository vehiculoRepository, ConductorRepository conductorRepository,
@@ -69,6 +71,7 @@ public class DomicilioAdminController {
             general.put(ConfigDomicilio.PREFIJO_VOLUMEN_TIPO + t, config.texto(ConfigDomicilio.PREFIJO_VOLUMEN_TIPO + t));
         }
         model.addAttribute("cfg", general);
+        model.addAttribute("cuentasPago", datosPago.casillas());
         model.addAttribute("tiposProducto", TIPOS_PRODUCTO);
         model.addAttribute("zonas", zonaRepository.findAllByOrderByCiudadAscNombreAsc());
         model.addAttribute("vehiculos", vehiculoRepository.findAllByOrderByCapacidadKgAsc());
@@ -95,6 +98,19 @@ public class DomicilioAdminController {
         model.addAttribute("productosSinPeso", sinPeso);
         model.addAttribute("bodegaConfirmada", config.bool(ConfigDomicilio.BODEGA_CONFIRMADA));
         return "pages/admin/domicilios";
+    }
+
+    /** Nequi y cuentas para consignar que ve el cliente cuando compra por WhatsApp. */
+    @PostMapping("/cuentas")
+    public String cuentas(@RequestParam(name = "cuenta", required = false) List<String> cuentas, RedirectAttributes ra) {
+        List<String> claves = com.bodegazo.ferreteria.pedidos.DatosPago.CLAVES_CUENTAS;
+        for (int i = 0; i < claves.size(); i++) {
+            String v = cuentas != null && i < cuentas.size() && cuentas.get(i) != null ? cuentas.get(i).trim() : "";
+            if (v.length() > 250) v = v.substring(0, 250);
+            config.guardar(claves.get(i), v, "Cuenta para pagar compras por WhatsApp #" + (i + 1));
+        }
+        ra.addFlashAttribute("mensaje", "Cuentas para pagar guardadas.");
+        return "redirect:/administracion/domicilios#cuentas";
     }
 
     @PostMapping("/general")
